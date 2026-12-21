@@ -14,6 +14,8 @@ cho phụ kiện công nghệ và góc học tập/làm việc.
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
 ![Flutter](https://img.shields.io/badge/Flutter-3-02569B?logo=flutter&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+[![Coverage backend](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Terence-0310/nova-store/badges/coverage-backend.json)](https://github.com/Terence-0310/nova-store/actions/workflows/ci.yml)
+[![Coverage mobile](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Terence-0310/nova-store/badges/coverage-mobile.json)](https://github.com/Terence-0310/nova-store/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 </div>
@@ -215,6 +217,11 @@ Mỗi bộ test chạy trên database riêng được tạo lại từ đầu, *
 
 **CI:** [GitHub Actions](.github/workflows/ci.yml) chạy toàn bộ các bộ test trên (trừ E2E cần thiết bị) cho mỗi lần push vào `main` và mỗi pull request,
 với mật khẩu ngẫu nhiên sinh mới cho từng lần chạy. Kết quả test được lưu thành artifact của lần chạy.
+
+**Code coverage** (tỉ lệ dòng code được test chạy qua) đo ở mỗi lần CI: backend bằng JaCoCo, mobile bằng
+`flutter test --coverage`. Badge ở đầu trang cập nhật sau mỗi lần merge vào `main`; báo cáo chi tiết nằm trong artifact
+của lần chạy. Xem tại máy: sau `test-backend.ps1` mở `backend/target/site/jacoco/index.html`; mobile chạy
+`flutter test --coverage` rồi đọc `mobile/coverage/lcov.info`.
 
 Báo cáo kiểm thử database được sinh từ lần chạy thật: [docs/database/test-report.md](docs/database/test-report.md).
 

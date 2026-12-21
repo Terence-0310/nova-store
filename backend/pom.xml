@@ -20,6 +20,7 @@
     <properties>
         <java.version>21</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <jacoco.version>0.8.16</jacoco.version>
     </properties>
 
     <dependencies>
@@ -72,6 +73,14 @@
             <artifactId>spring-boot-starter-security-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <!-- JaCoCo runtime agent for code coverage (path exposed by maven-dependency-plugin:properties). -->
+            <groupId>org.jacoco</groupId>
+            <artifactId>org.jacoco.agent</artifactId>
+            <version>${jacoco.version}</version>
+            <classifier>runtime</classifier>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -90,8 +99,39 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
                     <!-- Same zone as production; the JDBC driver forwards it to PostgreSQL. -->
-                    <argLine>-Duser.timezone=UTC</argLine>
+                    <!-- Code coverage agent + fixed time zone. destfile is RELATIVE to the forked JVM's working
+                         directory (backend/): an absolute path breaks on Windows when the project path has
+                         non-ASCII characters (e.g. Vietnamese folder names). -->
+                    <argLine>-javaagent:@{org.jacoco:org.jacoco.agent:jar:runtime}=destfile=target/jacoco.exec -Duser.timezone=UTC</argLine>
                 </configuration>
+            </plugin>
+            <plugin>
+                <!-- Sets the property org.jacoco:org.jacoco.agent:jar:runtime = path of the agent jar. -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>jacoco-agent-path</id>
+                        <goals>
+                            <goal>properties</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <!-- Code coverage report (HTML + jacoco.xml) in target/site/jacoco after mvn verify. -->
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <executions>
+                    <execution>
+                        <id>report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

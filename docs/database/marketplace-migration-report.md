@@ -10,7 +10,7 @@
 | Mô hình | Single vendor: Nova là người bán duy nhất; giá, tồn, đơn, thanh toán gắn với Nova |
 | Schema | Flyway V001–V018, 56 bảng nghiệp vụ, 555 cột, 93 FK, 179 CHECK, 211 index, 77 trigger |
 | Dữ liệu demo | 80 đơn (tổng 61.786.800 VND), 161 dòng đơn, 81 lần thanh toán, 4 hoàn tiền, 65 SKU có tồn |
-| Kiểm thử | 188/188 PASS (bộ v2, nay lưu ở `database/tests/legacy-v2/`) |
+| Kiểm thử | 188/188 PASS (bộ v2, xem lịch sử git tại commit `a4783ce`) |
 | Backup trước chuyển đổi | `database/backup/pre-v3/nova_dev_20261202_031332.dump` (đã Verify) |
 
 ## 2. Trạng thái sau chuyển đổi

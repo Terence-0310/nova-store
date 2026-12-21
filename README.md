@@ -1,85 +1,287 @@
-# Nova — Mua đúng món. Sống đúng gu.
+<div align="center">
 
-**Nova v3.0 — sàn thương mại điện tử đa nhà bán có tuyển chọn (Curated Multi-Vendor Marketplace)** cho phụ kiện công nghệ và góc học tập/làm việc. Nhiều nhà bán đã được Nova duyệt cùng bán trên một catalog chuẩn; Nova kiểm duyệt listing, thu hộ, thu hoa hồng, đối soát và chi trả cho nhà bán (chi trả hiện là mô phỏng). Điểm khác biệt: **Nova Fit** (tương thích thiết bị có nguồn), **Nova Picks** (combo theo nhu cầu), **Nova Care** (hậu mãi theo từng shop).
+# Nova
 
-Repository hiện chứa **Database Foundation v3.0** (PostgreSQL 18, Flyway V001–V033, dữ liệu demo, kiểm thử tự động, tài liệu) và **Backend Phase 02** đang xây theo từng bước — 02.1 nền tảng + Identity/Auth, 02.2 sổ địa chỉ giao hàng, 02.3 xác thực email; xem [backend/README.md](backend/README.md) — và **App Flutter Phase 03** (Android/iOS): 03.1 khung app + đăng nhập/đăng ký/xác thực email, xem [mobile/README.md](mobile/README.md).
+**Mua đúng món. Sống đúng gu.**
 
-## 1. Yêu cầu
+Sàn thương mại điện tử đa nhà bán có tuyển chọn (*Curated Multi-Vendor Marketplace*)
+cho phụ kiện công nghệ và góc học tập/làm việc.
 
-- Windows 10/11 + **Docker Desktop** (hoặc Linux + Docker Engine/Compose v2)
-- Python 3.10+ (sinh tài liệu/báo cáo; `python-docx` cho bản Word as-built)
-- Không cần cài PostgreSQL. Cổng host mặc định **55432**, chỉ lắng nghe `127.0.0.1`.
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18.7-4169E1?logo=postgresql&logoColor=white)
+![Flyway](https://img.shields.io/badge/Flyway-13.12-CC0200?logo=flyway&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot&logoColor=white)
+![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
+![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-## 2. Cài đặt lần đầu
+</div>
+
+---
+
+## Mục lục
+
+- [Giới thiệu](#giới-thiệu)
+- [Tính năng](#tính-năng)
+- [Kiến trúc](#kiến-trúc)
+- [Công nghệ](#công-nghệ)
+- [Cấu trúc thư mục](#cấu-trúc-thư-mục)
+- [Bắt đầu nhanh](#bắt-đầu-nhanh)
+- [Cấu hình](#cấu-hình)
+- [Kiểm thử](#kiểm-thử)
+- [Lệnh thường dùng](#lệnh-thường-dùng)
+- [Dữ liệu demo](#dữ-liệu-demo)
+- [Tài liệu](#tài-liệu)
+- [Lộ trình](#lộ-trình)
+- [Bảo mật](#bảo-mật)
+- [Quy ước đóng góp](#quy-ước-đóng-góp)
+
+## Giới thiệu
+
+Trên Nova, nhiều nhà bán đã được duyệt cùng bán trên **một catalog chuẩn**. Nova kiểm duyệt listing,
+thu hộ tiền hàng, tính hoa hồng, đối soát và chi trả cho nhà bán (chi trả hiện là mô phỏng).
+
+Ba điểm khác biệt của sản phẩm:
+
+| Tính năng | Mô tả |
+|---|---|
+| **Nova Fit** | Kiểm tra tương thích giữa phụ kiện và thiết bị, mỗi kết luận đều có nguồn |
+| **Nova Picks** | Combo sản phẩm được tuyển chọn theo nhu cầu sử dụng |
+| **Nova Care** | Hậu mãi (đổi trả, bảo hành, ticket) theo từng shop |
+
+Repository là một **monorepo** gồm ba phần, phát triển theo từng phase:
+
+| Phase | Thành phần | Trạng thái |
+|---|---|---|
+| 01 | **Database** — PostgreSQL 18, Flyway V001–V033, dữ liệu demo, kiểm thử pgTAP, tài liệu thiết kế | Hoàn thành (v3.0) |
+| 02 | **Backend** — Spring Boot REST API | 02.1–02.3 hoàn thành |
+| 03 | **Mobile** — app khách hàng Flutter (Android/iOS) | 03.1 hoàn thành |
+
+## Tính năng
+
+**Đã có**
+
+- Đăng ký, đăng nhập, làm mới phiên (refresh token xoay vòng, phát hiện dùng lại), đăng xuất
+- Xác thực email bằng mã OTP 6 số, giới hạn tần suất gửi và số lần thử
+- Khóa tạm tài khoản sau nhiều lần đăng nhập sai
+- Sổ địa chỉ giao hàng (luôn có đúng một địa chỉ mặc định, xóa mềm, an toàn khi có request đồng thời)
+- Database marketplace đầy đủ: catalog chuẩn và listing theo shop, tồn kho theo shop, đơn cha/đơn con nhiều shop,
+  phân bổ thanh toán, sổ cái hoa hồng, đối soát, chi trả, hậu mãi, đánh giá, audit
+- App Flutter: đăng ký → xác thực email → trang chủ → đăng xuất, token lưu trong Keystore/Keychain
+
+**Sắp làm:** catalog công khai, giỏ hàng, checkout, sổ địa chỉ trên app (xem [Lộ trình](#lộ-trình)).
+
+## Kiến trúc
+
+```mermaid
+flowchart LR
+    app["Mobile app<br/>Flutter · MVVM"] -- "HTTPS / JSON<br/>JWT Bearer" --> api["Backend API<br/>Spring Boot · modular monolith"]
+    api -- "JDBC · role nova_app<br/>(chỉ DML)" --> db[("PostgreSQL 18<br/>schema nova")]
+    api -- SMTP --> mail["Mailpit (dev)<br/>/ SMTP thật"]
+    fw["Flyway<br/>role nova_migrator"] -- "DDL" --> db
+```
+
+- **Database là nguồn sự thật về schema.** Chỉ Flyway được đổi schema; backend chạy với `ddl-auto=validate`
+  và không tự migrate.
+- **Phân quyền tối thiểu:** mỗi vai trò dùng một role PostgreSQL riêng (superuser, migrator, app, readonly).
+  Ứng dụng chỉ có quyền DML, được cấp đến từng cột.
+- **Ràng buộc nghiệp vụ quan trọng nằm trong database** (CHECK, trigger, unique index) để làm lưới an toàn cuối;
+  backend dịch lỗi database thành mã lỗi API rõ ràng, không bao giờ trả 500.
+- Chi tiết: [backend/README.md](backend/README.md), [mobile/README.md](mobile/README.md),
+  [docs/database/](docs/database/completion-report.md).
+
+## Công nghệ
+
+| Tầng | Công nghệ |
+|---|---|
+| Database | PostgreSQL 18.7, Flyway 13.12.2, pgTAP 1.3.4 |
+| Backend | Java 21, Spring Boot 4.1 (Web MVC, Security, OAuth2 Resource Server, Data JPA, Mail, Actuator) |
+| Mobile | Flutter 3.50 / Dart 3.14, `provider`, `go_router`, `dio`, `flutter_secure_storage` |
+| Hạ tầng dev | Docker Compose, Mailpit, PowerShell / Bash scripts |
+| Kiểm thử | pgTAP, JUnit 5 + Spring Boot Test, Postman/newman, `flutter_test`, `integration_test` |
+| Tài liệu | Markdown, Mermaid, Draw.io, Python (sinh báo cáo và data dictionary) |
+
+## Cấu trúc thư mục
+
+```text
+Nova/
+├── backend/              Spring Boot API (Phase 02)
+│   ├── src/              mã nguồn + test tích hợp
+│   └── postman/          Postman collection + environment (sinh từ build_collection.py)
+├── mobile/               App Flutter (Phase 03)
+│   ├── lib/              config · routing · data · domain · ui
+│   ├── test/             unit + widget test
+│   ├── integration_test/ test E2E trên thiết bị
+│   └── docs/             lý thuyết và kiến trúc
+├── database/
+│   ├── migrations/       Flyway V001–V018 (baseline v2) · V019–V032 (marketplace) · V033+ (backend)
+│   ├── seeds/            dữ liệu demo marketplace · legacy-v2/ (lịch sử v2) · performance/
+│   ├── tests/            pgTAP + fixtures + helpers
+│   ├── queries/          truy vấn nghiệp vụ và kiểm tra nhất quán
+│   ├── scripts/          sinh tài liệu/báo cáo (Python)
+│   ├── config/ docker/   bootstrap cluster, Dockerfile PostgreSQL + pgTAP
+│   └── backup/           bản sao lưu cục bộ (git-ignored)
+├── docs/database/        tài liệu thiết kế, ADR, ERD, báo cáo
+├── scripts/              PowerShell + nova-db.sh (setup, seed, test, backup…)
+├── docker-compose.yml    PostgreSQL · Flyway (profile tools) · Mailpit (profile mail)
+└── .env.example          mẫu biến môi trường
+```
+
+## Bắt đầu nhanh
+
+### Yêu cầu
+
+| Công cụ | Phiên bản | Dùng cho |
+|---|---|---|
+| Docker Desktop / Docker Engine + Compose v2 | mới nhất | Database, Flyway, Mailpit |
+| JDK | 21 | Backend |
+| Maven | 3.9+ | Backend |
+| Flutter SDK | 3.50+ | Mobile |
+| Python | 3.10+ | Sinh tài liệu (tùy chọn) |
+
+Không cần cài PostgreSQL trên máy. Database lắng nghe tại `127.0.0.1:55432`.
+
+### 1. Database
 
 ```powershell
-cd Nova
-Copy-Item .env.example .env        # rồi sửa 4 mật khẩu trong .env (không commit file này)
-.\scripts\setup-db.ps1              # build image, chạy container, tạo role + database, migrate nova_dev
-.\scripts\seed-db.ps1 -Reset        # tái lập nova_dev: V018 → lịch sử v2 → nâng cấp V019+ → demo marketplace
-.\scripts\test-db.ps1               # toàn bộ test (tạo lại nova_test), sinh docs/database/test-report.md
+git clone https://github.com/Terence-0310/nova-store.git
+cd nova-store
+Copy-Item .env.example .env       # sau đó đặt mật khẩu và NOVA_JWT_SECRET thật trong .env
+.\scripts\setup-db.ps1             # build image, chạy container, tạo role + database, migrate nova_dev
+.\scripts\seed-db.ps1 -Reset       # nạp dữ liệu demo vào nova_dev
 .\scripts\health-check.ps1
 ```
 
-Nếu PowerShell chặn script: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. Linux/macOS: `./scripts/nova-db.sh setup | seed [--reset] | test | migrate | backup | restore <file> | health | start | stop`.
+Linux/macOS: `./scripts/nova-db.sh setup | seed --reset | test | migrate | backup | restore <file> | health | start | stop`.
+Nếu PowerShell chặn script: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
-## 3. Lệnh thường dùng
+### 2. Backend
+
+```powershell
+docker compose --profile mail up -d mailpit   # hộp thư dev: http://localhost:8026
+cd backend
+mvn spring-boot:run                           # http://localhost:8080
+```
+
+Kiểm tra: `GET http://localhost:8080/actuator/health` trả về `{"status":"UP"}`.
+
+### 3. Mobile
+
+```powershell
+cd mobile
+flutter pub get
+flutter run -d emulator-5554     # Android emulator, backend tại http://10.0.2.2:8080
+flutter run -d chrome            # web, backend tại http://localhost:8080
+flutter run --dart-define=API_BASE_URL=http://<ip-máy-dev>:8080   # điện thoại thật cùng mạng LAN
+```
+
+> **Windows:** Gradle wrapper không chạy từ đường dẫn có ký tự tiếng Việt. Nếu thư mục dự án có dấu,
+> ánh xạ sang ổ ảo trước khi build Android: `subst N: "<đường dẫn tới repo>"` rồi `cd N:\mobile`.
+
+## Cấu hình
+
+Mọi bí mật nằm trong `.env` ở thư mục gốc (git-ignored). Backend đọc trực tiếp file này. Danh sách đầy đủ
+và hướng dẫn sinh giá trị ngẫu nhiên: [.env.example](.env.example).
+
+| Biến | Bắt buộc | Mô tả |
+|---|---|---|
+| `POSTGRES_SUPERUSER_PASSWORD` | ✔ | Superuser của cluster, chỉ dùng cho setup/test/backup |
+| `NOVA_MIGRATOR_PASSWORD` | ✔ | Role Flyway (DDL qua `nova_owner`) |
+| `NOVA_APP_PASSWORD` | ✔ | Role runtime của backend (chỉ DML) |
+| `NOVA_READONLY_PASSWORD` | ✔ | Role chỉ đọc cho báo cáo |
+| `NOVA_JWT_SECRET` | ✔ | Khóa HMAC-SHA256, base64 của tối thiểu 32 byte ngẫu nhiên |
+| `NOVA_DB_PORT` · `NOVA_DB_NAME` | | Cổng host (mặc định `55432`), database mặc định của script (`nova_dev`) |
+| `NOVA_API_DB` · `NOVA_API_PORT` · `NOVA_CORS_ORIGINS` | | Database, cổng HTTP và CORS của backend |
+| `NOVA_MAIL_*` | | SMTP (mặc định Mailpit cục bộ; `NOVA_MAIL_TRANSPORT=log` để chỉ ghi ra log) |
+
+Mobile cấu hình lúc build bằng `--dart-define=API_BASE_URL=...`, không hard-code theo máy.
+
+## Kiểm thử
+
+Mỗi bộ test chạy trên database riêng được tạo lại từ đầu, **không bao giờ đụng `nova_dev`**.
+
+| Lệnh | Phạm vi | Quy mô |
+|---|---|---|
+| `.\scripts\test-db.ps1` | Schema, ràng buộc, cô lập shop, thanh toán/đối soát, bảo mật, đồng thời (đa kết nối thật) | 198 assertion pgTAP / 7 file |
+| `.\scripts\test-backend.ps1` | Test tích hợp Spring Boot trên PostgreSQL thật (`nova_api_test`) | 101 test JUnit |
+| `.\scripts\test-api.ps1` | Chạy backend cổng 18080 + Postman collection qua newman, đọc OTP thật từ Mailpit | 64 request / 184 assertion |
+| `.\scripts\test-mobile.ps1 [-Device <id>]` | `flutter analyze` + unit/widget test; có `-Device` thì thêm E2E trên thiết bị | 53 test + 1 E2E |
+
+Báo cáo kiểm thử database được sinh từ lần chạy thật: [docs/database/test-report.md](docs/database/test-report.md).
+
+## Lệnh thường dùng
 
 | Lệnh | Việc làm |
 |---|---|
-| `.\scripts\start-db.ps1` / `stop-db.ps1` | Bật/tắt container (dữ liệu trong volume `nova_pgdata`) |
-| `.\scripts\migrate-db.ps1 [-Command info\|validate] [-Database nova_test]` | Flyway (không bao giờ `clean`) |
-| `.\scripts\seed-db.ps1` | Thêm demo marketplace vào nova_dev đã nâng cấp (từ chối nếu đã có) |
-| `.\scripts\seed-db.ps1 -Reset [-Database nova_upgrade_check\|nova_api_test]` | **Xóa** database đích và tái lập toàn bộ lịch sử (mặc định nova_dev) |
-| `.\scripts\test-db.ps1` | 198 assertion pgTAP (7 file, gồm 30 assertion đa phiên thật) + kiểm tra migration/dữ liệu |
-| `.\scripts\test-backend.ps1 [-SkipDbReset]` | Tạo lại `nova_api_test`, migrate, chạy test Spring Boot (`mvn verify`) — không đụng nova_dev |
-| `.\scripts\test-api.ps1 [-SkipBuild] [-SkipSeed]` | Seed lại `nova_api_test`, bật Mailpit, chạy backend cổng 18080 + Postman collection (newman) — không đụng nova_dev |
-| `.\scripts\test-mobile.ps1 [-Device emulator-5554]` | App Flutter: `flutter analyze` + unit/widget test; có `-Device` thì thêm test E2E trên thiết bị với backend (cổng 18080, `nova_api_test`) và Mailpit |
-| `docker compose --profile mail up -d mailpit` | Hộp thư giả lập cho dev: SMTP `127.0.0.1:1026`, xem thư tại http://localhost:8026 |
-| `.\scripts\upgrade-check.ps1 -File <dump v2>` | Diễn tập nâng cấp v2 → v3 trên bản sao `nova_upgrade_check` |
-| `.\scripts\backup-db.ps1` / `restore-db.ps1 -File <dump> -Verify` | Sao lưu ra `database/backup/` (git-ignored) / khôi phục vào `nova_restore_check` và kiểm tra |
-| `.\scripts\perf-db.ps1` | Dựng `nova_perf` (60 shop, 200.000 đơn cha, 400.403 đơn con) và đo EXPLAIN ANALYZE |
-| `.\scripts\generate-docs.ps1` · `.\scripts\schema-diff.ps1` | Sinh lại data dictionary, logical model, ERD, business rules, traceability, báo cáo, bản Word as-built · diff v2→v3 |
+| `.\scripts\start-db.ps1` / `.\scripts\stop-db.ps1` | Bật/tắt container (dữ liệu giữ trong volume `nova_pgdata`) |
+| `.\scripts\migrate-db.ps1 [-Command info\|validate] [-Database nova_test]` | Chạy Flyway (`clean` luôn bị tắt) |
+| `.\scripts\seed-db.ps1 [-Reset] [-Database <db>]` | Nạp dữ liệu demo; `-Reset` **xóa** và tái lập database đích |
+| `.\scripts\backup-db.ps1` · `.\scripts\restore-db.ps1 -File <dump> -Verify` | Sao lưu ra `database/backup/` · khôi phục vào `nova_restore_check` và kiểm tra |
+| `.\scripts\upgrade-check.ps1 -File <dump v2>` | Diễn tập nâng cấp v2 → v3 trên bản sao |
+| `.\scripts\perf-db.ps1` | Dựng dataset hiệu năng (200.000 đơn cha) và đo `EXPLAIN ANALYZE` |
+| `.\scripts\generate-docs.ps1` · `.\scripts\schema-diff.ps1` | Sinh lại data dictionary, ERD, báo cáo, bản Word as-built · diff schema v2 → v3 |
 
-Kết nối bằng DBeaver/psql: host `127.0.0.1`, port `55432`, database `nova_dev`, user `nova_readonly` (chỉ đọc) hoặc `nova_app`, mật khẩu trong `.env`.
+Kết nối bằng DBeaver/psql: host `127.0.0.1`, port `55432`, database `nova_dev`,
+user `nova_readonly` (chỉ đọc) hoặc `nova_app`, mật khẩu trong `.env`.
 
-## 4. Dữ liệu demo (người và doanh nghiệp **hư cấu**)
+## Dữ liệu demo
 
-- Mật khẩu mọi tài khoản demo: `NovaDemo@2026` (chỉ dev). Ví dụ: khách `an.nguyen@example.com`; nền tảng `admin@nova.example.com`, `staff.cskh@nova.example.com`; nhà bán `owner.lumio@shop.example.com`, `owner.deskly@shop.example.com`, `owner.kabo@shop.example.com`, `owner.tecca@shop.example.com`, `owner.mochi@shop.example.com`; nhân viên shop `staff.lumio.cskh@shop.example.com`, `staff.deskly.kho@shop.example.com`.
-- Shop: Lumio Official, Deskly Studio, Kabo Cable House (ACTIVE), Tecca Hub Shop (SUSPENDED), Mochi Gift Corner (chờ duyệt) + **Nova Legacy Store** (do nền tảng vận hành, chứa lịch sử v2).
-- 38 sản phẩm chuẩn, 99 listing variant (32 biến thể được nhiều shop cùng bán), 111 đơn cha (80 đơn lịch sử v2 + đơn marketplace, 15 đơn nhiều shop, 3 đơn hủy một phần), hoa hồng, ledger, 5 kỳ đối soát, 3 lần chi trả mô phỏng, đổi trả, ticket.
-- Giá, thông số, giấy tờ (`demo://…`) là **minh họa**; kết luận Nova Fit demo đánh dấu `ILLUSTRATIVE`.
+Toàn bộ người, shop và doanh nghiệp trong dữ liệu demo là **hư cấu**, email dùng domain `example.com`.
 
-## 5. Cấu trúc
+- Mật khẩu chung cho mọi tài khoản demo: `NovaDemo@2026` (chỉ dùng ở môi trường dev).
+- Khách hàng: `an.nguyen@example.com` (đã xác thực), `new.user@example.com` (chưa xác thực), `locked.user@example.com` (bị khóa).
+- Nền tảng: `admin@nova.example.com`, `staff.cskh@nova.example.com`.
+- Nhà bán: `owner.lumio@shop.example.com`, `owner.deskly@shop.example.com`, `owner.kabo@shop.example.com`,
+  `owner.tecca@shop.example.com`, `owner.mochi@shop.example.com`.
+- Quy mô: 6 shop (đủ các trạng thái ACTIVE / SUSPENDED / chờ duyệt), 38 sản phẩm chuẩn, 99 listing variant,
+  111 đơn cha (gồm đơn nhiều shop và đơn hủy một phần), hoa hồng, ledger, 5 kỳ đối soát, đổi trả, ticket.
+- Giá, thông số và giấy tờ (`demo://…`) chỉ mang tính minh họa.
 
-```
-Nova/
-  docker-compose.yml       PostgreSQL 18.7 (+pgTAP), Flyway 13.12.2 (profile tools), Mailpit (profile mail)
-  database/
-    migrations/            V001..V018 (baseline v2, đóng băng) + V019..V032 (marketplace) + V033+ (backend) + afterConnect.sql
-    seeds/                 00..03 demo marketplace; legacy-v2/ lịch sử single vendor; performance/ dataset hiệu năng
-    tests/                 pgTAP 01..06 + 99_concurrency, fixtures/, support/; legacy-v2/ (bộ test v2, lưu trữ)
-    queries/               business_queries.sql (Q01–Q15 marketplace), consistency_checks.sql
-    scripts/               sinh tài liệu/báo cáo (Python), recreate-database.sql
-    backup/                bản sao lưu (git-ignored); pre-v3/ = bản chụp trước chuyển đổi
-  backend/                 Spring Boot 4.1 (Java 21) — Phase 02; postman/ = collection + environment
-  mobile/                  Flutter 3.50 (Dart 3.14) — Phase 03, app khách hàng Android/iOS; docs/ = lý thuyết + kiến trúc
-  docs/database/           tài liệu (bên dưới); archive/v2/ = tài liệu single vendor (SUPERSEDED)
-  scripts/                 PowerShell + nova-db.sh
-```
-
-## 6. Tài liệu
+## Tài liệu
 
 | Tài liệu | Nội dung |
 |---|---|
-| [completion-report](docs/database/completion-report.md) | **NOVA v3.0 — Marketplace Database Foundation Completion Report** |
-| [marketplace-blueprint-v3](docs/database/marketplace-blueprint-v3.md) (+ bản Word as-built) | Đối chiếu blueprint → triển khai |
-| [marketplace-migration-report](docs/database/marketplace-migration-report.md) · [schema-diff-v2-v3](docs/database/schema-diff-v2-v3.md) | KEEP/MODIFY/ADD/DEPRECATE/REMOVE, chuyển dữ liệu v2, diff sinh từ catalog |
-| [business-requirements](docs/database/business-requirements.md) · [business-rules](docs/database/business-rules.md) · [requirements-traceability](docs/database/requirements-traceability.md) | Yêu cầu, quy tắc BR-01…BR-10, ma trận truy vết có kết quả test thật |
-| [store-isolation](docs/database/store-isolation.md) · [security-model](docs/database/security-model.md) | Cô lập shop, phân quyền database |
-| [commission-and-settlement](docs/database/commission-and-settlement.md) · [transaction-design](docs/database/transaction-design.md) | Hoa hồng, ledger, đối soát, chi trả mô phỏng; đồng thời |
-| [conceptual-model](docs/database/conceptual-model.md) · [logical-model](docs/database/logical-model.md) · [physical-model](docs/database/physical-model.md) · [normalization-report](docs/database/normalization-report.md) | Mô hình, relational schema (sinh tự động), chuẩn hóa |
-| [diagrams](docs/database/diagrams/README.md) · [data-dictionary](docs/database/data-dictionary.md) | 12 ERD Mermaid + Draw.io `nova-erd.drawio` (11 trang), từ điển dữ liệu (sinh từ schema) |
-| [indexing-strategy](docs/database/indexing-strategy.md) · [performance-report](docs/database/performance-report.md) · [test-report](docs/database/test-report.md) | Index, hiệu năng, kiểm thử (sinh từ lần chạy thật) |
-| [migration-guide](docs/database/migration-guide.md) · [backup-recovery](docs/database/backup-recovery.md) | Vận hành |
-| [backend-handoff](docs/database/backend-handoff.md) · [future-expansion](docs/database/future-expansion.md) · [assumptions](docs/database/assumptions.md) · [adr/](docs/database/adr/) | Bàn giao Phase 02, mở rộng, giả định, ADR-001…010 |
+| [Completion report](docs/database/completion-report.md) | Tổng kết Database Foundation v3.0 |
+| [Marketplace blueprint v3](docs/database/marketplace-blueprint-v3.md) | Đối chiếu yêu cầu → triển khai (kèm bản Word as-built) |
+| [Business requirements](docs/database/business-requirements.md) · [Business rules](docs/database/business-rules.md) · [Traceability](docs/database/requirements-traceability.md) | Yêu cầu, quy tắc nghiệp vụ, ma trận truy vết có kết quả test |
+| [Conceptual](docs/database/conceptual-model.md) · [Logical](docs/database/logical-model.md) · [Physical model](docs/database/physical-model.md) · [Normalization](docs/database/normalization-report.md) | Mô hình dữ liệu |
+| [Diagrams](docs/database/diagrams/README.md) · [Data dictionary](docs/database/data-dictionary.md) | 12 ERD Mermaid + Draw.io, từ điển dữ liệu |
+| [Store isolation](docs/database/store-isolation.md) · [Security model](docs/database/security-model.md) | Cô lập dữ liệu giữa shop, phân quyền database |
+| [Commission & settlement](docs/database/commission-and-settlement.md) · [Transaction design](docs/database/transaction-design.md) | Hoa hồng, đối soát, chi trả; xử lý đồng thời |
+| [Indexing](docs/database/indexing-strategy.md) · [Performance](docs/database/performance-report.md) · [Test report](docs/database/test-report.md) | Index, hiệu năng, kiểm thử |
+| [Migration guide](docs/database/migration-guide.md) · [Backup & recovery](docs/database/backup-recovery.md) | Vận hành |
+| [Backend handoff](docs/database/backend-handoff.md) · [ADR](docs/database/adr/) | Hợp đồng database ↔ backend, ADR-001…010 |
+| [Backend](backend/README.md) · [Mobile](mobile/README.md) | API, quyết định thiết kế, kiến trúc app |
+
+Tài liệu của phiên bản single-vendor v2 được lưu tại [docs/database/archive/](docs/database/archive/README.md).
+
+## Lộ trình
+
+- [x] **01** — Database Foundation v3.0 (marketplace đa nhà bán)
+- [x] **02.1** — Backend nền tảng + Identity/Auth (JWT, refresh token xoay vòng)
+- [x] **02.2** — Sổ địa chỉ giao hàng
+- [x] **02.3** — Xác thực email bằng OTP
+- [x] **03.1** — App Flutter: khung app, đăng nhập/đăng ký/xác thực email
+- [ ] **02.4+** — Catalog công khai, giỏ hàng, checkout
+- [ ] **03.2** — Sổ địa chỉ trên app + bộ nhớ cục bộ
+
+## Bảo mật
+
+- Không commit `.env` hay bất kỳ bí mật nào; mọi giá trị nhạy cảm đi qua biến môi trường.
+- Cổng database và Mailpit chỉ bind `127.0.0.1`.
+- Mật khẩu băm BCrypt; refresh token và mã OTP chỉ lưu dạng băm (SHA-256 / HMAC-SHA256).
+- Lỗi API không bao giờ lộ stack trace hay thông điệp nội bộ.
+
+Phát hiện lỗ hổng: vui lòng liên hệ riêng với người duy trì qua GitHub thay vì mở issue công khai.
+
+## Quy ước đóng góp
+
+- Nhánh: `feature/<tên>`, `fix/<tên>`, `chore/<tên>`, `docs/<tên>`; merge vào `main` qua pull request.
+- Commit message: ngắn gọn, thể mệnh lệnh, theo phase khi phù hợp (ví dụ `Phase 02.4: Public catalog API`).
+- Schema chỉ thay đổi bằng migration Flyway **mới** (`V0xx__mo_ta.sql`); không sửa migration đã phát hành.
+- Chạy bộ test liên quan trước khi mở pull request.
+
+---
+
+<div align="center">
+Đồ án môn Lập trình Thiết bị di động
+</div>

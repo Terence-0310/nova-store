@@ -90,7 +90,7 @@ Tầng database: FK kép (40) chặn liên kết chéo shop; trigger `assert_sto
 
 ## 15. Test Summary
 
-**219 test case: 219 PASS, 0 FAIL, 0 NOT RUN**; 42/42 quy tắc có ít nhất một test PASS. pg_prove: `Files=7, Tests=198, Result: PASS` (gồm 30 assertion concurrency/deadlock bằng 2 kết nối dblink thật). Theo nhóm: SCH 13, MIG 8, UPG 7, ISO 11, ONB 5, CAT 9, MOD 6, CHK 10, IDM 3, INV 6, FUL 10, SNP 6, PAY 10, FIN 27, CARE 7, FIT 6, PCK 3, IAM 8, REV 3, AUD 2, SEC 20, CON 30, DAT 3, BAK 6. Chi tiết: `test-report.md`. Bộ test v2 (`database/tests/legacy-v2/`) không còn chạy trên schema v3 và được thay bằng bộ v3.
+**219 test case: 219 PASS, 0 FAIL, 0 NOT RUN**; 42/42 quy tắc có ít nhất một test PASS. pg_prove: `Files=7, Tests=198, Result: PASS` (gồm 30 assertion concurrency/deadlock bằng 2 kết nối dblink thật). Theo nhóm: SCH 13, MIG 8, UPG 7, ISO 11, ONB 5, CAT 9, MOD 6, CHK 10, IDM 3, INV 6, FUL 10, SNP 6, PAY 10, FIN 27, CARE 7, FIT 6, PCK 3, IAM 8, REV 3, AUD 2, SEC 20, CON 30, DAT 3, BAK 6. Chi tiết: `test-report.md`. Bộ test v2 không còn chạy trên schema v3 và được thay bằng bộ v3 (bản v2 xem trong lịch sử git tại commit `a4783ce`).
 
 ## 16. Performance Summary
 

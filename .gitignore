@@ -1,26 +1,42 @@
-# Secrets
+# ---------------------------------------------------------------- secrets
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+key.properties
 
-# Database backups and generated runtime output (may contain personal data)
+# ---------------------------------------------------------------- database runtime output
+# Backups and generated test output may contain personal data.
 database/backup/*
 !database/backup/.gitkeep
 database/tests/results/
+*.dump
+*.dump.sha256
 
-# OS / IDE
-.DS_Store
-Thumbs.db
+# ---------------------------------------------------------------- build output
+backend/target/
+node_modules/
+coverage/
+*.log
+
+# ---------------------------------------------------------------- Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ---------------------------------------------------------------- IDE / OS
 .idea/
 .vscode/
 *.iml
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
 
-# Office lock files
+# ---------------------------------------------------------------- Office lock files
 ~$*
-
-# Python bytecode
-__pycache__/
-*.pyc
-
-# Backend build output
-backend/target/

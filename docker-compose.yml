@@ -1,5 +1,7 @@
-# Nova — Database infrastructure (Phase 01).
-# Only the database layer lives here. Backend/Flutter are NOT part of Phase 01.
+# Nova — local development infrastructure.
+#   postgres  PostgreSQL 18.7 + pgTAP (always)
+#   flyway    migrations, profile "tools" (run through scripts/migrate-db.ps1)
+#   mailpit   development mail catcher, profile "mail"
 # Secrets come from .env (never committed). See .env.example.
 name: nova
 

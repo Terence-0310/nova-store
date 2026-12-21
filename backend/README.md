@@ -176,7 +176,7 @@ Quy tắc phụ thuộc: `web → application → domain`; `common` không phụ
 
 ## 7. Quyết định thiết kế (bước 02.3 — xác thực email)
 
-1. **Mã OTP 6 số nhập trong app**, không dùng link như TERENCE: app Flutter không phải web, link cần deep link.
+1. **Mã OTP 6 số nhập trong app**, không dùng link xác thực: app Flutter không phải web, link cần deep link.
    Đăng ký tự gửi mã đầu tiên; `POST /email-verification` để gửi lại.
 2. **Chỉ lưu HMAC-SHA256** của mã, khóa bí mật suy ra từ `NOVA_JWT_SECRET` với nhãn riêng (hai mục đích không dùng chung
    khóa), gắn với user + mục đích. SHA-256 thường của 6 chữ số bị dò ngược trong mili giây nếu lộ DB.
@@ -189,9 +189,8 @@ Quy tắc phụ thuộc: `web → application → domain`; `common` không phụ
    không bao giờ ghi mã.
 6. **Xác nhận thành công:** `email_verified_at = now`; `PENDING_VERIFICATION` → `ACTIVE`. Trạng thái khác (LOCKED…) giữ nguyên.
    Tài khoản chưa xác thực vẫn đăng nhập được; chức năng cần email đã xác thực (checkout) sẽ kiểm tra ở bước sau.
-7. **Tận dụng từ TERENCE:** Mailpit cho dev (cổng 1026/8026 để chạy song song với Mailpit của TERENCE), cấu hình SMTP
-   465 = TLS ngầm định / 587 = STARTTLS, chế độ "không có SMTP thì ghi log", bố cục email dạng bảng (đổi sang màu Nova),
-   và tài khoản Gmail SMTP (đặt sẵn dạng comment trong `.env`, mặc định tắt). Khác TERENCE: mọi giá trị chèn vào email
-   đều được escape HTML.
+7. **Môi trường mail dev:** Mailpit (cổng 1026/8026 để không đụng Mailpit của dự án khác), cấu hình SMTP
+   465 = TLS ngầm định / 587 = STARTTLS, chế độ "không có SMTP thì ghi log", template email dạng bảng theo màu Nova.
+   Gmail SMTP chỉ cấu hình qua `.env` (đặt sẵn dạng comment, mặc định tắt). Mọi giá trị chèn vào email đều được escape HTML.
 8. **Đồng hồ ứng dụng chính xác tới micro giây** (`Clock.tick` 1 µs), khớp `timestamptz`. Trước đây thời điểm lưu vào DB bị
    làm tròn lên nên cooldown 60 s vẫn "đang chạy" ở đúng giây 60 — test biên đã bắt được lỗi này.

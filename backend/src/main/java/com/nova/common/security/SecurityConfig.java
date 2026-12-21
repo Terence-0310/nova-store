@@ -48,7 +48,10 @@ class SecurityConfig {
                                     AuthenticationEntryPoint entryPoint,
                                     AccessDeniedHandler accessDeniedHandler) throws Exception {
         return http
-                .csrf(csrf -> csrf.disable())                 // no cookies: tokens travel in headers
+                // CSRF needs credentials a browser attaches by itself (cookies, HTTP auth). This API has none: it is
+                // stateless and only accepts a bearer token in the Authorization header, which a forged cross-site
+                // request cannot set. (CodeQL java/spring-disabled-csrf-protection: dismissed as not applicable.)
+                .csrf(csrf -> csrf.disable())
                 .cors(cors -> { })
                 .httpBasic(basic -> basic.disable())
                 .formLogin(form -> form.disable())

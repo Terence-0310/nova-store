@@ -10,7 +10,7 @@ Làm từng phần, phần nào xong phần đó có test tự động + Postman
 | **02.3** | **Xác thực email** bằng mã 6 số (SMTP thật qua Mailpit ở dev), migration V033 | Xong |
 | 02.4+ | Catalog công khai, giỏ hàng, checkout… | Chưa làm |
 
-Hiện tại: **101 test JUnit** · Postman **64 request / 184 assertion** — tất cả PASS.
+Hiện tại: **103 test JUnit** · Postman **64 request / 184 assertion** — tất cả PASS.
 
 ## 1. Chạy
 

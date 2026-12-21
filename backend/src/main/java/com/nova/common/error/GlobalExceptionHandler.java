@@ -86,7 +86,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return databaseErrors.translate(ex)
                 .map(error -> {
                     log.info("Database rule rejected request {} {}: sqlState={} constraint={}",
-                            request.getMethod(), request.getRequestURI(), error.sqlState(), error.constraint());
+                            request.getMethod(), forLog(request.getRequestURI()), error.sqlState(), error.constraint());
                     return respond(problem(error.code(), error.code().defaultMessage(), request));
                 })
                 .orElseGet(() -> handleUnexpected(ex, request));
@@ -94,8 +94,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<ProblemDetail> handleUnexpected(Exception ex, HttpServletRequest request) {
-        log.error("Unhandled error on {} {}", request.getMethod(), request.getRequestURI(), ex);
+        log.error("Unhandled error on {} {}", request.getMethod(), forLog(request.getRequestURI()), ex);
         return respond(problem(ErrorCode.INTERNAL_ERROR, ErrorCode.INTERNAL_ERROR.defaultMessage(), request));
+    }
+
+    /** Client-supplied text written to the log: line breaks replaced so it cannot forge extra log entries. */
+    static String forLog(String value) {
+        return value == null ? null : value.replaceAll("[\\r\\n]", "_");
     }
 
     @Override

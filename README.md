@@ -281,7 +281,9 @@ Phát hiện lỗ hổng: vui lòng liên hệ riêng với người duy trì qu
 
 ## Quy ước đóng góp
 
-- Nhánh: `feature/<tên>`, `fix/<tên>`, `chore/<tên>`, `docs/<tên>`; merge vào `main` qua pull request.
+- Nhánh: `feature/<tên>`, `fix/<tên>`, `chore/<tên>`, `docs/<tên>`.
+- `main` được bảo vệ: chỉ thay đổi qua pull request, **CI phải pass** và nhánh phải cập nhật với `main`
+  trước khi merge; lịch sử giữ thẳng (squash hoặc rebase), không force push.
 - Commit message: ngắn gọn, thể mệnh lệnh, theo phase khi phù hợp (ví dụ `Phase 02.4: Public catalog API`).
 - Schema chỉ thay đổi bằng migration Flyway **mới** (`V0xx__mo_ta.sql`); không sửa migration đã phát hành.
 - Chạy bộ test liên quan trước khi mở pull request.

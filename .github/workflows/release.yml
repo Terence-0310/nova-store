@@ -1,0 +1,121 @@
+name: Release
+
+# Builds the release assets and attaches them to the GitHub release:
+#   nova-backend-<version>.jar     Spring Boot backend
+#   nova-mobile-<version>.apk      Android app, signed with the Nova release key (repository secrets)
+#   *.sha256                       checksums
+# Runs when a release is published. Manual run (Actions > Release > Run workflow):
+#   tag empty -> dry run from the selected branch, assets kept as a workflow artifact only
+#   tag set   -> rebuild that tag and replace the assets of its release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and upload to (empty = dry run, artifact only)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  build:
+    name: Build release assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG || github.ref }}
+
+      - name: Check versions
+        run: |
+          app=$(sed -nE 's/^version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' mobile/pubspec.yaml)
+          api=$(sed -n '/<artifactId>nova-backend<\/artifactId>/{n;s/.*<version>\(.*\)<\/version>.*/\1/p}' backend/pom.xml)
+          echo "pubspec.yaml: $app | pom.xml: $api | tag: ${TAG:-<dry run>}"
+          if [ -n "$TAG" ]; then
+            [ "${TAG#v}" = "$app" ] && [ "${TAG#v}" = "$api" ] || {
+              echo "::error::Tag $TAG does not match pubspec.yaml ($app) and pom.xml ($api). Bump the versions first."; exit 1; }
+          fi
+          echo "VERSION=$app" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+
+      - name: Build backend
+        run: mvn -B -q -f backend/pom.xml package -DskipTests
+
+      - name: Set up Android signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || ! grep -q 'key.properties' mobile/android/app/build.gradle.kts; then
+            echo "::warning::No release signing (missing secrets or build config): the APK is signed with the debug key."
+            echo "APK_SUFFIX=-debug-signed" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/nova-release.jks"
+          {
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyPassword=$KEY_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "storeFile=$RUNNER_TEMP/nova-release.jks"
+          } > mobile/android/key.properties
+
+      - name: Build Android APK
+        working-directory: mobile
+        run: |
+          flutter pub get
+          flutter build apk --release
+
+      - name: Verify APK signature
+        run: |
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          "$apksigner" verify --print-certs mobile/build/app/outputs/flutter-apk/app-release.apk | grep -E 'certificate (DN|SHA-256)'
+
+      - name: Collect assets
+        run: |
+          mkdir dist
+          cp backend/target/nova-backend.jar "dist/nova-backend-$VERSION.jar"
+          cp mobile/build/app/outputs/flutter-apk/app-release.apk "dist/nova-mobile-$VERSION${APK_SUFFIX:-}.apk"
+          cd dist && for f in *; do sha256sum "$f" > "$f.sha256"; done && ls -l
+
+      - name: Attach to release
+        if: env.TAG != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" dist/* --clobber
+
+      - name: Keep as workflow artifact (dry run)
+        if: env.TAG == ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-assets-dry-run
+          path: dist/
+          retention-days: 7
+
+      - name: Remove signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/nova-release.jks" mobile/android/key.properties

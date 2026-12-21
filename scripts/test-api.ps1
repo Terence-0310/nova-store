@@ -13,7 +13,7 @@ Import-NovaEnv
 Assert-NovaContainer
 
 $backend = Join-Path $NovaRoot 'backend'
-$jar = Join-Path $backend 'target/nova-backend-0.1.0-SNAPSHOT.jar'
+$jar = Join-Path $backend 'target/nova-backend.jar'
 $mailpit = 'http://127.0.0.1:8026'
 $log = Join-Path $backend 'target/test-api-app.log'
 
@@ -55,7 +55,7 @@ $mailEnv = @{ NOVA_MAIL_TRANSPORT = 'smtp'; NOVA_MAIL_HOST = '127.0.0.1'; NOVA_M
 foreach ($k in $mailEnv.Keys) { Set-Item "Env:$k" $mailEnv[$k] }
 # Relative jar path on purpose: Windows PowerShell 5.1 mangles non-ASCII characters (the project lives
 # under "Thiết bị di động") in Start-Process arguments, while the working directory is passed intact.
-$app = Start-Process java -ArgumentList @('-jar', 'target/nova-backend-0.1.0-SNAPSHOT.jar') -WorkingDirectory $backend -PassThru -NoNewWindow `
+$app = Start-Process java -ArgumentList @('-jar', 'target/nova-backend.jar') -WorkingDirectory $backend -PassThru -NoNewWindow `
     -RedirectStandardOutput $log -RedirectStandardError "$log.err"
 try {
     $ready = $false

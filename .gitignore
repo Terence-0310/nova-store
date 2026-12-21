@@ -40,3 +40,7 @@ desktop.ini
 
 # ---------------------------------------------------------------- Office lock files
 ~$*
+
+# ---------------------------------------------------------------- generated documents
+# Word export of marketplace-blueprint-v3.md: run scripts/generate-docs.ps1
+docs/database/*_AsBuilt.docx

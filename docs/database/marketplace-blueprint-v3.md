@@ -1,6 +1,6 @@
 # Nova Marketplace Blueprint v3.0 — As-built (Database)
 
-> Bản **as-built** mô tả database **đã triển khai và kiểm chứng** ngày 02.12.2026 (Flyway V001–V032). Tài liệu yêu cầu gốc `Nova_Marketplace_Blueprint_v3.0.docx` được giữ nguyên, không bị ghi đè. Bản Word của tài liệu này: `Nova_Marketplace_Blueprint_v3.0_AsBuilt.docx` (sinh bằng `database/scripts/export_asbuilt_docx.py`).
+> Bản **as-built** mô tả database **đã triển khai và kiểm chứng** ngày 02.12.2026 (Flyway V001–V032). Tài liệu yêu cầu gốc `Nova_Marketplace_Blueprint_v3.0.docx` được giữ nguyên, không bị ghi đè. Bản Word của tài liệu này (`Nova_Marketplace_Blueprint_v3.0_AsBuilt.docx`) không commit vào repo: sinh khi cần bằng `scripts/generate-docs.ps1`.
 > Mọi số liệu bên dưới lấy từ catalog và kết quả chạy thật.
 
 ## 1. Tóm tắt

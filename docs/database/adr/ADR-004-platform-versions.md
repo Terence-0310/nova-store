@@ -1,4 +1,4 @@
-# ADR-004: PostgreSQL 18.7, Flyway 13.12.2 OSS, pgTAP 1.3.4, Docker
+# ADR-004: PostgreSQL 18, Flyway 13 OSS, pgTAP, Docker
 
 - Trạng thái: **Chấp nhận** (02.12.2026)
 
@@ -12,3 +12,10 @@
 | Test | pgTAP 1.3.4 + pg_prove 3.37 + dblink | Test bằng JUnit/Testcontainers | Test bất biến ngay ở tầng database, chạy độc lập với backend. dblink tạo phiên thật cho test đồng thời. Phase 02 có thể bổ sung Testcontainers. |
 | Hạ tầng | Docker Compose, port 127.0.0.1:55432 | Cài PostgreSQL trên Windows | Tái lập trên mọi máy. Cổng 5432 trên máy đã có PostgreSQL khác dùng. |
 | Locale | `builtin C.UTF-8` | ICU `vi-VN` mặc định | Ổn định khi nâng cấp. Sắp xếp tiếng Việt dùng `COLLATE "vi-VN-x-icu"` khi cần. |
+
+## Cập nhật phiên bản về sau
+
+Bảng trên ghi phiên bản tại thời điểm quyết định (02.12.2026). Quyết định giữ lại là **dòng major**: PostgreSQL 18,
+Flyway 13. Các bản minor/patch được Dependabot đề xuất (chờ tối thiểu 14 ngày sau phát hành), chỉ merge khi toàn bộ CI
+pass. Nâng major PostgreSQL bị Dependabot bỏ qua và phải làm thủ công (pg_upgrade hoặc dump/restore, gói pgTAP mới,
+ADR mới). Phiên bản đang dùng: `database/docker/Dockerfile` và `docker-compose.yml`.

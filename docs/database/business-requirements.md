@@ -1,6 +1,6 @@
 # Business Requirements — Nova v3.0 Curated Multi-Vendor Marketplace
 
-> Nguồn: Blueprint v3.0 (tài liệu yêu cầu gốc, không bị ghi đè). Bản v2 single vendor: `archive/v2/business-requirements.md`.
+> Nguồn: Blueprint v3.0 (tài liệu yêu cầu gốc, không bị ghi đè). Bản v2 single vendor: lịch sử git tại commit `a4783ce`.
 > Truy vết yêu cầu → quy tắc → bảng → ràng buộc → test → backend: `requirements-traceability.md`.
 
 ## 1. Định vị

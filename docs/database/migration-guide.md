@@ -6,7 +6,7 @@ V001–V018 là **baseline v2 (single vendor) đã đóng băng** (commit `a4783
 
 | Version | File | Giai đoạn | Nội dung |
 |---|---|---|---|
-| V001–V018 | `V001__foundation.sql` … `V018__reference_data.sql` | baseline v2 | Identity, catalog, Nova Fit, kho, giỏ, voucher, đơn, thanh toán, vận chuyển, Picks, Care, review, audit, index, quyền, dữ liệu tham chiếu (chi tiết: `archive/v2/migration-guide.md`) |
+| V001–V018 | `V001__foundation.sql` … `V018__reference_data.sql` | baseline v2 | Identity, catalog, Nova Fit, kho, giỏ, voucher, đơn, thanh toán, vận chuyển, Picks, Care, review, audit, index, quyền, dữ liệu tham chiếu (chi tiết bản v2: lịch sử git tại commit `a4783ce`) |
 | V019 | `V019__marketplace_identity_and_stores.sql` | Expand | Đổi vai trò ADMIN/STAFF → PLATFORM_ADMIN/PLATFORM_STAFF; quyền mới (seller.review, listing.moderate, commission.manage, settlement.manage, payout.execute, marketplace.audit); `sellers`, `seller_verifications`, `stores`, `store_members`; `audit_logs.store_id`; hàm phân quyền shop |
 | V020 | `V020__master_catalog_and_listings.sql` | Expand | `product_listings`, `listing_variants`, `product_moderations`, view `v_public_listing_variants`; giá trên `product_variants` thành nullable (deprecated); `warranty_policies.store_id` |
 | V021 | `V021__store_inventory.sql` | Expand | `inventories` (tồn theo shop × kho × listing variant); `warehouses.store_id`; movements/reservations/receipts thêm store + listing variant + `operation_key` |
@@ -28,7 +28,7 @@ V001–V018 là **baseline v2 (single vendor) đã đóng băng** (commit `a4783
 
 ## 2. Cấu hình
 
-Flyway 13.12.2 trong container (`docker-compose.yml`, profile `tools`): `FLYWAY_SCHEMAS=nova`, `FLYWAY_CLEAN_DISABLED=true` (**không bao giờ** `flyway clean`), `VALIDATE_ON_MIGRATE=true`, `OUT_OF_ORDER=false`. Đăng nhập `nova_migrator`, callback chuyển sang `nova_owner`. `scripts/migrate-db.ps1` (và hàm `Invoke-NovaFlyway -Target <n>`) hỗ trợ dừng ở một version — dùng để tái tạo baseline V018 khi diễn tập nâng cấp.
+Flyway 13 trong container (`docker-compose.yml`, profile `tools`; phiên bản chính xác khai báo ở đó): `FLYWAY_SCHEMAS=nova`, `FLYWAY_CLEAN_DISABLED=true` (**không bao giờ** `flyway clean`), `VALIDATE_ON_MIGRATE=true`, `OUT_OF_ORDER=false`. Đăng nhập `nova_migrator`, callback chuyển sang `nova_owner`. `scripts/migrate-db.ps1` (và hàm `Invoke-NovaFlyway -Target <n>`) hỗ trợ dừng ở một version — dùng để tái tạo baseline V018 khi diễn tập nâng cấp.
 
 Backend Phase 02: `spring.jpa.hibernate.ddl-auto=validate`; Flyway vẫn là cơ chế quản lý schema. Production chạy migration như bước deploy riêng bằng `nova_migrator`, ứng dụng chạy bằng `nova_app`.
 

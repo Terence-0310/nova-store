@@ -41,7 +41,7 @@ docker compose --profile mail up -d mailpit 2>&1 | Out-Null
 $ErrorActionPreference = $prev
 
 $backend = Join-Path $NovaRoot 'backend'
-if (-not (Test-Path (Join-Path $backend 'target/nova-backend-0.1.0-SNAPSHOT.jar'))) {
+if (-not (Test-Path (Join-Path $backend 'target/nova-backend.jar'))) {
     Push-Location $backend; try { Invoke-Step mvn @('-B', '-q', 'package', '-DskipTests') 'backend build' } finally { Pop-Location }
 }
 if (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue) { throw "Port $Port is already in use" }
@@ -52,7 +52,7 @@ $appEnv = @{ NOVA_API_DB = 'nova_api_test'; NOVA_API_PORT = "$Port"; NOVA_MAIL_T
              NOVA_MAIL_STARTTLS = 'false'; NOVA_MAIL_AUTH = 'false'; NOVA_MAIL_FROM = 'no-reply@nova.local' }
 foreach ($k in $appEnv.Keys) { Set-Item "Env:$k" $appEnv[$k] }
 $log = Join-Path $backend 'target/test-mobile-app.log'
-$app = Start-Process java -ArgumentList @('-jar', 'target/nova-backend-0.1.0-SNAPSHOT.jar') -WorkingDirectory $backend `
+$app = Start-Process java -ArgumentList @('-jar', 'target/nova-backend.jar') -WorkingDirectory $backend `
     -PassThru -NoNewWindow -RedirectStandardOutput $log -RedirectStandardError "$log.err"
 $mapped = $false
 try {

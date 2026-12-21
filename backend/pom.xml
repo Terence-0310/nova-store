@@ -13,7 +13,7 @@
 
     <groupId>com.nova</groupId>
     <artifactId>nova-backend</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>1.0.0</version>
     <name>nova-backend</name>
     <description>Nova v3.0 marketplace — Spring Boot modular monolith (Phase 02)</description>
 
@@ -75,6 +75,8 @@
     </dependencies>
 
     <build>
+        <!-- Version-independent jar name (target/nova-backend.jar): scripts never need updating on a release. -->
+        <finalName>nova-backend</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>

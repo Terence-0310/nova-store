@@ -13,6 +13,7 @@ cho phụ kiện công nghệ và góc học tập/làm việc.
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 </div>
 
@@ -34,6 +35,7 @@ cho phụ kiện công nghệ và góc học tập/làm việc.
 - [Lộ trình](#lộ-trình)
 - [Bảo mật](#bảo-mật)
 - [Quy ước đóng góp](#quy-ước-đóng-góp)
+- [Giấy phép](#giấy-phép)
 
 ## Giới thiệu
 
@@ -279,6 +281,10 @@ Phát hiện lỗ hổng: vui lòng liên hệ riêng với người duy trì qu
 - Commit message: ngắn gọn, thể mệnh lệnh, theo phase khi phù hợp (ví dụ `Phase 02.4: Public catalog API`).
 - Schema chỉ thay đổi bằng migration Flyway **mới** (`V0xx__mo_ta.sql`); không sửa migration đã phát hành.
 - Chạy bộ test liên quan trước khi mở pull request.
+
+## Giấy phép
+
+Phát hành theo giấy phép [MIT](LICENSE).
 
 ---
 

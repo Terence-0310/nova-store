@@ -51,7 +51,7 @@ services:
       - nova-db
 
   flyway:
-    image: flyway/flyway:13.12.2-alpine
+    image: flyway/flyway:13.13.0-alpine
     profiles: ["tools"]
     depends_on:
       postgres:

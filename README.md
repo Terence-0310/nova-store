@@ -294,6 +294,15 @@ Phát hiện lỗ hổng: vui lòng liên hệ riêng với người duy trì qu
 - Schema chỉ thay đổi bằng migration Flyway **mới** (`V0xx__mo_ta.sql`); không sửa migration đã phát hành.
 - Chạy bộ test liên quan trước khi mở pull request.
 
+## Phát hành
+
+1. Nâng phiên bản trong `backend/pom.xml` và `mobile/pubspec.yaml` (ví dụ `1.1.0`) qua pull request.
+2. Tạo release trên GitHub với tag khớp phiên bản: `gh release create v1.1.0 --target main --generate-notes`.
+3. Workflow [Release](.github/workflows/release.yml) tự kiểm tra tag khớp phiên bản, build `nova-backend-<version>.jar`
+   và `nova-mobile-<version>.apk` (ký bằng khóa release lưu trong GitHub Secrets) kèm checksum SHA-256, rồi đính kèm vào release.
+
+Chạy thử không phát hành: Actions → Release → *Run workflow* với `tag` để trống (file chỉ lưu thành artifact của lần chạy).
+
 ## Giấy phép
 
 Phát hành theo giấy phép [MIT](LICENSE).

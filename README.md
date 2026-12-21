@@ -7,6 +7,7 @@
 Sàn thương mại điện tử đa nhà bán có tuyển chọn (*Curated Multi-Vendor Marketplace*)
 cho phụ kiện công nghệ và góc học tập/làm việc.
 
+[![CI](https://github.com/Terence-0310/nova-store/actions/workflows/ci.yml/badge.svg)](https://github.com/Terence-0310/nova-store/actions/workflows/ci.yml)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18.7-4169E1?logo=postgresql&logoColor=white)
 ![Flyway](https://img.shields.io/badge/Flyway-13.12-CC0200?logo=flyway&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot&logoColor=white)
@@ -207,6 +208,9 @@ Mỗi bộ test chạy trên database riêng được tạo lại từ đầu, *
 | `.\scripts\test-backend.ps1` | Test tích hợp Spring Boot trên PostgreSQL thật (`nova_api_test`) | 101 test JUnit |
 | `.\scripts\test-api.ps1` | Chạy backend cổng 18080 + Postman collection qua newman, đọc OTP thật từ Mailpit | 64 request / 184 assertion |
 | `.\scripts\test-mobile.ps1 [-Device <id>]` | `flutter analyze` + unit/widget test; có `-Device` thì thêm E2E trên thiết bị | 53 test + 1 E2E |
+
+**CI:** [GitHub Actions](.github/workflows/ci.yml) chạy toàn bộ các bộ test trên (trừ E2E cần thiết bị) cho mỗi lần push vào `main` và mỗi pull request,
+với mật khẩu ngẫu nhiên sinh mới cho từng lần chạy. Kết quả test được lưu thành artifact của lần chạy.
 
 Báo cáo kiểm thử database được sinh từ lần chạy thật: [docs/database/test-report.md](docs/database/test-report.md).
 

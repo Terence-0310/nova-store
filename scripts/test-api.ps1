@@ -39,7 +39,10 @@ if (-not $SkipBuild) {
     } finally { Pop-Location }
 }
 if (-not (Test-Path $jar)) { throw "Missing $jar (run without -SkipBuild)" }
-if (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue) { throw "Port $Port is already in use" }
+# Cross-platform port check (Get-NetTCPConnection only exists on Windows; CI runs on Linux).
+$probe = [Net.Sockets.TcpClient]::new()
+try { $probe.Connect('127.0.0.1', $Port); $portInUse = $true } catch { $portInUse = $false } finally { $probe.Dispose() }
+if ($portInUse) { throw "Port $Port is already in use" }
 
 Write-Step "Starting the backend on port $Port against nova_api_test"
 $env:NOVA_API_DB = 'nova_api_test'

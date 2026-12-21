@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  database-backend:
+    name: Database · Backend · API
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Create .env with random secrets
+        shell: bash
+        run: |
+          cp .env.example .env
+          for key in POSTGRES_SUPERUSER_PASSWORD NOVA_MIGRATOR_PASSWORD NOVA_APP_PASSWORD NOVA_READONLY_PASSWORD; do
+            sed -i "s|^$key=.*|$key=$(openssl rand -hex 24)|" .env
+          done
+          sed -i "s|^NOVA_JWT_SECRET=.*|NOVA_JWT_SECRET=$(openssl rand -base64 48 | tr -d '\n')|" .env
+
+      - name: Start PostgreSQL and apply migrations
+        run: ./scripts/setup-db.ps1
+
+      - name: Seed demo data (full v2 → v3 upgrade path)
+        run: ./scripts/seed-db.ps1 -Reset
+
+      - name: Database tests (pgTAP + migration + data checks)
+        run: ./scripts/test-db.ps1 -SkipReport
+
+      - name: Backend tests (mvn verify)
+        run: ./scripts/test-backend.ps1
+
+      - name: API tests (Postman / newman)
+        run: ./scripts/test-api.ps1 -SkipBuild
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: database-backend-results
+          if-no-files-found: ignore
+          retention-days: 14
+          path: |
+            database/tests/results/
+            backend/target/surefire-reports/
+            backend/target/failsafe-reports/
+            backend/target/test-api-app.log*
+
+      - name: Stop containers
+        if: always()
+        run: docker compose --profile mail --profile tools down --volumes
+
+  mobile:
+    name: Mobile (Flutter)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Unit and widget tests
+        run: flutter test

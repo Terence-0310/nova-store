@@ -26,6 +26,21 @@ flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8080   # điện tho�
 ("Thiết bị di động"). Build Android từ một ổ ảo: `subst N: "<đường dẫn tới thư mục Nova>"` rồi `cd N:\mobile`
 (gỡ bằng `subst N: /d`). `scripts/test-mobile.ps1` tự làm việc này.
 
+**Build APK release.** Bản release ký bằng khóa riêng khai báo trong `android/key.properties` (git-ignored, **không bao giờ
+commit**). Thiếu file này (CI, máy khác) thì bản release tự ký bằng khóa debug để vẫn build được.
+
+```properties
+# android/key.properties — đường dẫn storeFile tính từ android/app/
+storePassword=<mật khẩu>
+keyPassword=<mật khẩu>
+keyAlias=nova
+storeFile=../../../../Keys/nova-release.jks
+```
+
+Sao lưu keystore và mật khẩu cẩn thận: mất khóa thì không phát hành bản cập nhật đè lên app đã cài được nữa.
+Mạng (`android/app/src/*/res/xml/network_security_config.xml`): bản release chỉ cho HTTP tới `10.0.2.2`, `localhost`,
+`127.0.0.1` (backend trên máy dev khi chạy emulator), mọi địa chỉ khác bắt buộc HTTPS; bản debug cho HTTP tới mọi địa chỉ.
+
 **iOS** cần macOS + Xcode (`flutter run -d ios`). Phần cấu hình iOS đã có sẵn (tên app, App Transport Security
 cho mạng cục bộ khi dev).
 

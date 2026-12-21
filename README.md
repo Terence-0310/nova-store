@@ -276,6 +276,8 @@ Tài liệu của phiên bản single-vendor v2 được lưu tại [docs/databa
 - Cổng database và Mailpit chỉ bind `127.0.0.1`.
 - Mật khẩu băm BCrypt; refresh token và mã OTP chỉ lưu dạng băm (SHA-256 / HMAC-SHA256).
 - Lỗi API không bao giờ lộ stack trace hay thông điệp nội bộ.
+- [Dependabot](.github/dependabot.yml) mở PR cập nhật dependency hằng tuần (Maven, pub, Docker, GitHub Actions),
+  chỉ nhận bản phát hành đã ra ít nhất 14 ngày; bản vá bảo mật được mở ngay. Mọi PR đều phải qua CI.
 
 Phát hiện lỗ hổng: vui lòng liên hệ riêng với người duy trì qua GitHub thay vì mở issue công khai.
 

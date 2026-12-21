@@ -98,9 +98,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return respond(problem(ErrorCode.INTERNAL_ERROR, ErrorCode.INTERNAL_ERROR.defaultMessage(), request));
     }
 
-    /** Client-supplied text written to the log: line breaks replaced so it cannot forge extra log entries. */
+    /**
+     * Client-supplied text written to the log: every line break ({@code \R}: CR LF, LF, CR, U+2028, U+0085…)
+     * becomes "_" so the value cannot forge extra log entries.
+     */
     static String forLog(String value) {
-        return value == null ? null : value.replaceAll("[\\r\\n]", "_");
+        return value == null ? null : value.replaceAll("\\R", "_");
     }
 
     @Override

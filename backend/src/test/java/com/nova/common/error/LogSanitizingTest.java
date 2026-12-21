@@ -9,8 +9,8 @@ class LogSanitizingTest {
     @Test
     void lineBreaksCannotForgeExtraLogEntries() {
         assertThat(GlobalExceptionHandler.forLog("/api/v1/x\r\nINFO forged entry"))
-                .isEqualTo("/api/v1/x__INFO forged entry")
-                .doesNotContain("\n").doesNotContain("\r");
+                .isEqualTo("/api/v1/x_INFO forged entry");
+        assertThat(GlobalExceptionHandler.forLog("a\nb\rc\u2028d\u0085e")).isEqualTo("a_b_c_d_e");
     }
 
     @Test

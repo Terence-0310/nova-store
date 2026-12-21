@@ -14,6 +14,7 @@ cho phụ kiện công nghệ và góc học tập/làm việc.
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
 ![Flutter](https://img.shields.io/badge/Flutter-3-02569B?logo=flutter&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+[![CodeQL](https://github.com/Terence-0310/nova-store/actions/workflows/codeql.yml/badge.svg)](https://github.com/Terence-0310/nova-store/actions/workflows/codeql.yml)
 [![Coverage backend](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Terence-0310/nova-store/badges/coverage-backend.json)](https://github.com/Terence-0310/nova-store/actions/workflows/ci.yml)
 [![Coverage mobile](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Terence-0310/nova-store/badges/coverage-mobile.json)](https://github.com/Terence-0310/nova-store/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -287,6 +288,9 @@ Tài liệu của phiên bản single-vendor v2 (đã được v3 thay thế) xe
 - Cổng database và Mailpit chỉ bind `127.0.0.1`.
 - Mật khẩu băm BCrypt; refresh token và mã OTP chỉ lưu dạng băm (SHA-256 / HMAC-SHA256).
 - Lỗi API không bao giờ lộ stack trace hay thông điệp nội bộ.
+- [CodeQL](.github/workflows/codeql.yml) quét bảo mật mã nguồn backend (Java), script Python và các workflow GitHub Actions
+  ở mỗi pull request, mỗi lần merge vào `main` và hằng tuần; kết quả ở tab *Security → Code scanning*.
+- Secret scanning + push protection của GitHub chặn commit có chứa khóa/token.
 - [Dependabot](.github/dependabot.yml) mở PR cập nhật dependency hằng tuần (Maven, pub, Docker, GitHub Actions),
   chỉ nhận bản phát hành đã ra ít nhất 14 ngày; bản vá bảo mật được mở ngay. Mọi PR đều phải qua CI.
 

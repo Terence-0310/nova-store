@@ -83,9 +83,3 @@ Nova/
 | [indexing-strategy](docs/database/indexing-strategy.md) · [performance-report](docs/database/performance-report.md) · [test-report](docs/database/test-report.md) | Index, hiệu năng, kiểm thử (sinh từ lần chạy thật) |
 | [migration-guide](docs/database/migration-guide.md) · [backup-recovery](docs/database/backup-recovery.md) | Vận hành |
 | [backend-handoff](docs/database/backend-handoff.md) · [future-expansion](docs/database/future-expansion.md) · [assumptions](docs/database/assumptions.md) · [adr/](docs/database/adr/) | Bàn giao Phase 02, mở rộng, giả định, ADR-001…010 |
-
-## 7. Quy tắc làm việc
-
-- Thay đổi schema **chỉ** bằng migration mới `V0NN__*.sql` (tiếp theo: V034). Không sửa migration đã chạy; không `flyway clean`.
-- Không commit `.env`, file backup, kết quả test (`database/tests/results/`).
-- Chạy `test-db.ps1` trước khi đẩy thay đổi database; migration chạm dữ liệu cũ phải qua `upgrade-check.ps1`.

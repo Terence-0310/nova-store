@@ -47,10 +47,13 @@ $tmp = Join-Path ([IO.Path]::GetTempPath()) 'nova-flyway-check'
 Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
 Copy-Item -Recurse (Join-Path $NovaRoot 'database/migrations') $tmp
 Add-Content -Encoding utf8 (Join-Path $tmp 'V001__foundation.sql') "`n-- tampered"
+# Same Flyway image as docker-compose.yml (single source of truth, kept up to date by Dependabot).
+$flywayImage = [regex]::Match((Get-Content -Raw (Join-Path $NovaRoot 'docker-compose.yml')), 'image:\s*(flyway/flyway:\S+)').Groups[1].Value
+if (-not $flywayImage) { throw 'Flyway image not found in docker-compose.yml' }
 $env:FLYWAY_PASSWORD = $env:NOVA_MIGRATOR_PASSWORD
 $flywayArgs = @('run', '--rm', '--network', 'nova-db', '-v', "${tmp}:/flyway/sql:ro",
     '-e', 'FLYWAY_URL=jdbc:postgresql://postgres:5432/nova_test', '-e', 'FLYWAY_USER=nova_migrator', '-e', 'FLYWAY_PASSWORD',
-    '-e', 'FLYWAY_SCHEMAS=nova', '-e', 'FLYWAY_LOCATIONS=filesystem:/flyway/sql', 'flyway/flyway:13.12.2-alpine')
+    '-e', 'FLYWAY_SCHEMAS=nova', '-e', 'FLYWAY_LOCATIONS=filesystem:/flyway/sql', $flywayImage)
 $out = (Invoke-Native docker ($flywayArgs + 'validate')) -join "`n"
 Add-Result 'TC-MIG-006' ($NativeExit -ne 0 -and $out -match 'checksum mismatch') 'edited applied migration detected (checksum mismatch)'
 

@@ -6,7 +6,7 @@ Chi tiết từng cột/ràng buộc/index: `data-dictionary.md` (sinh từ cata
 
 | Hạng mục | Giá trị |
 |---|---|
-| DBMS | PostgreSQL 18.7 (image `nova-postgres:18.7-pgtap1.3.4`, Debian trixie), locale `C.UTF-8` (builtin), timezone UTC |
+| DBMS | PostgreSQL 18.7 (image `nova-postgres:dev` build từ `postgres:18.7-trixie` + pgTAP 1.3.4, Debian trixie), locale `C.UTF-8` (builtin), timezone UTC |
 | Schema | `nova` (owner `nova_owner`), extension `pg_trgm`, `unaccent`, `btree_gist` trong schema `nova` |
 | Kết nối dev | `127.0.0.1:55432` (chỉ loopback, không public ra Internet) |
 | Database | `nova_dev` (demo), `nova_test` (tạo lại mỗi lần test), `nova_perf` (dataset hiệu năng), `nova_restore_check` (kiểm tra backup), `nova_upgrade_check` (diễn tập nâng cấp) |

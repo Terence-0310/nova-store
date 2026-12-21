@@ -8,10 +8,8 @@ name: nova
 services:
   postgres:
     build:
-      context: ./database/docker
-      args:
-        POSTGRES_IMAGE: postgres:18.7-trixie
-    image: nova-postgres:18.7-pgtap1.3.4
+      context: ./database/docker   # base image version lives in database/docker/Dockerfile
+    image: nova-postgres:dev
     container_name: nova-postgres
     restart: unless-stopped
     environment:

@@ -2,8 +2,8 @@
 # Base: official PostgreSQL 18.7 (Debian trixie). Version is pinned; never use "latest".
 # Adds pgTAP + pg_prove so the automated database test suite can run inside the container.
 # Production should use the plain official image (pgTAP is only installed into the test database).
-ARG POSTGRES_IMAGE=postgres:18.7-trixie
-FROM ${POSTGRES_IMAGE}
+# Tag kept literal (no ARG) so Dependabot can track it; major upgrades are ignored (pg_upgrade needed).
+FROM postgres:18.7-trixie
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \

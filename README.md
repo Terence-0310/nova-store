@@ -8,11 +8,11 @@ Sàn thương mại điện tử đa nhà bán có tuyển chọn (*Curated Mult
 cho phụ kiện công nghệ và góc học tập/làm việc.
 
 [![CI](https://github.com/Terence-0310/nova-store/actions/workflows/ci.yml/badge.svg)](https://github.com/Terence-0310/nova-store/actions/workflows/ci.yml)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18.7-4169E1?logo=postgresql&logoColor=white)
-![Flyway](https://img.shields.io/badge/Flyway-13.12-CC0200?logo=flyway&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)
+![Flyway](https://img.shields.io/badge/Flyway-13-CC0200?logo=flyway&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4-6DB33F?logo=springboot&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
-![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white)
+![Flutter](https://img.shields.io/badge/Flutter-3-02569B?logo=flutter&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -96,12 +96,16 @@ flowchart LR
 
 | Tầng | Công nghệ |
 |---|---|
-| Database | PostgreSQL 18.7, Flyway 13.12.2, pgTAP 1.3.4 |
-| Backend | Java 21, Spring Boot 4.1 (Web MVC, Security, OAuth2 Resource Server, Data JPA, Mail, Actuator) |
-| Mobile | Flutter 3.50 / Dart 3.14, `provider`, `go_router`, `dio`, `flutter_secure_storage` |
+| Database | PostgreSQL 18, Flyway 13, pgTAP |
+| Backend | Java 21, Spring Boot 4 (Web MVC, Security, OAuth2 Resource Server, Data JPA, Mail, Actuator) |
+| Mobile | Flutter 3.50+ / Dart 3.14+, `provider`, `go_router`, `dio`, `flutter_secure_storage` |
 | Hạ tầng dev | Docker Compose, Mailpit, PowerShell / Bash scripts |
 | Kiểm thử | pgTAP, JUnit 5 + Spring Boot Test, Postman/newman, `flutter_test`, `integration_test` |
 | Tài liệu | Markdown, Mermaid, Draw.io, Python (sinh báo cáo và data dictionary) |
+
+Phiên bản chính xác chỉ khai báo ở một nơi và được Dependabot cập nhật:
+[`backend/pom.xml`](backend/pom.xml), [`mobile/pubspec.yaml`](mobile/pubspec.yaml),
+[`database/docker/Dockerfile`](database/docker/Dockerfile), [`docker-compose.yml`](docker-compose.yml).
 
 ## Cấu trúc thư mục
 
@@ -247,7 +251,7 @@ Toàn bộ người, shop và doanh nghiệp trong dữ liệu demo là **hư c�
 | Tài liệu | Nội dung |
 |---|---|
 | [Completion report](docs/database/completion-report.md) | Tổng kết Database Foundation v3.0 |
-| [Marketplace blueprint v3](docs/database/marketplace-blueprint-v3.md) | Đối chiếu yêu cầu → triển khai (kèm bản Word as-built) |
+| [Marketplace blueprint v3](docs/database/marketplace-blueprint-v3.md) | Đối chiếu yêu cầu → triển khai (bản Word: chạy `.\scripts\generate-docs.ps1`) |
 | [Business requirements](docs/database/business-requirements.md) · [Business rules](docs/database/business-rules.md) · [Traceability](docs/database/requirements-traceability.md) | Yêu cầu, quy tắc nghiệp vụ, ma trận truy vết có kết quả test |
 | [Conceptual](docs/database/conceptual-model.md) · [Logical](docs/database/logical-model.md) · [Physical model](docs/database/physical-model.md) · [Normalization](docs/database/normalization-report.md) | Mô hình dữ liệu |
 | [Diagrams](docs/database/diagrams/README.md) · [Data dictionary](docs/database/data-dictionary.md) | 12 ERD Mermaid + Draw.io, từ điển dữ liệu |
@@ -258,7 +262,7 @@ Toàn bộ người, shop và doanh nghiệp trong dữ liệu demo là **hư c�
 | [Backend handoff](docs/database/backend-handoff.md) · [ADR](docs/database/adr/) | Hợp đồng database ↔ backend, ADR-001…010 |
 | [Backend](backend/README.md) · [Mobile](mobile/README.md) | API, quyết định thiết kế, kiến trúc app |
 
-Tài liệu của phiên bản single-vendor v2 được lưu tại [docs/database/archive/](docs/database/archive/README.md).
+Tài liệu của phiên bản single-vendor v2 (đã được v3 thay thế) xem trong lịch sử git tại commit `a4783ce`.
 
 ## Lộ trình
 

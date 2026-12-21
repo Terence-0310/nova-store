@@ -1,6 +1,6 @@
 # Nova Backend — Phase 02
 
-Spring Boot 4.1 (Java 21) modular monolith trên database v3.0 (Flyway V001–V033).
+Spring Boot 4 (Java 21) modular monolith trên database v3.0 (Flyway V001–V033).
 Làm từng phần, phần nào xong phần đó có test tự động + Postman.
 
 | Bước | Phạm vi | Trạng thái |

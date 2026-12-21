@@ -119,10 +119,10 @@ Tối ưu có đo trước/sau: Q01 127,306 → 1,996 ms (viết lại LATERAL);
 |---|---|
 | README.md và 15 tài liệu bắt buộc trong `docs/database/` | Cập nhật cho v3 |
 | 6 tài liệu mới (marketplace-migration-report, store-isolation, commission-and-settlement, schema-diff-v2-v3, requirements-traceability, marketplace-blueprint-v3) | Đã tạo; schema-diff và traceability **sinh tự động** từ catalog + kết quả test |
-| Tài liệu v2 | Chuyển vào `docs/database/archive/v2/`, gắn nhãn SUPERSEDED |
+| Tài liệu v2 | SUPERSEDED; lưu trong lịch sử git tại commit `a4783ce` |
 | Data dictionary, logical model (relational schema), business rules, ERD | Sinh từ catalog `nova_dev` V032 → khớp database |
 | ERD | 12 sơ đồ Mermaid (Marketplace Overview + 9 ERD bắt buộc còn lại + 2 bổ sung), render thử thành công bằng Mermaid CLI 11.4.2; Draw.io `nova-erd.drawio` 11 trang, 114 bảng, 158 cạnh crow's-foot, 0 tham chiếu hỏng (kiểm tra cấu trúc XML). **Mở thử trong ứng dụng draw.io: NOT RUN** |
-| Word | `Nova_Marketplace_Blueprint_v3.0_AsBuilt.docx` sinh từ bản as-built; `Nova_Marketplace_Blueprint_v3.0.docx` gốc không bị mở/ghi |
+| Word | `Nova_Marketplace_Blueprint_v3.0_AsBuilt.docx` sinh từ bản as-built bằng `scripts/generate-docs.ps1` (không commit); `Nova_Marketplace_Blueprint_v3.0.docx` gốc không bị mở/ghi |
 | ADR | ADR-005 cập nhật; ADR-006…010 mới |
 | Quét secret | Không có mật khẩu thật nào của `.env` trong file của repository; `.env`, backup, kết quả test bị git-ignore; `.env.example` chỉ có placeholder. PostgreSQL chỉ bind `127.0.0.1:55432` |
 

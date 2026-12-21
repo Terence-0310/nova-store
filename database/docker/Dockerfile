@@ -1,5 +1,5 @@
 # Nova development/test PostgreSQL image.
-# Base: official PostgreSQL 18.7 (Debian trixie). Version is pinned; never use "latest".
+# Base: official PostgreSQL 18 (Debian trixie). Exact tag pinned below; never use "latest".
 # Adds pgTAP + pg_prove so the automated database test suite can run inside the container.
 # Production should use the plain official image (pgTAP is only installed into the test database).
 # Tag kept literal (no ARG) so Dependabot can track it; major upgrades are ignored (pg_upgrade needed).

@@ -20,6 +20,15 @@ PRECONDITIONS = {
     "01_schema.sql": "nova_test tạo mới, áp dụng toàn bộ migration V001–Vn bằng Flyway (cài đặt sạch).",
     "99_concurrency.sql": "Fixture + 2 kết nối dblink thật ('a','b') tới nova_test, READ COMMITTED, dữ liệu được COMMIT; dùng SKU riêng CON-* của shop-a/shop-b.",
 }
+def tool_versions(results: pathlib.Path) -> str:
+    """Versions recorded by scripts/test-db.ps1 during the run (never hard-coded)."""
+    f = results / "tool-versions.txt"
+    if not f.exists():
+        return "pgTAP + pg_prove trên PostgreSQL (không ghi nhận phiên bản)"
+    v = dict(line.split("=", 1) for line in f.read_text(encoding="utf-8-sig").split() if "=" in line)
+    return f"pgTAP {v.get('pgtap', '?')} + pg_prove {v.get('pg_prove', '?')} trên PostgreSQL {v.get('postgres', '?')}"
+
+
 DEFAULT_PRE = ("Fixture base_fixture.sql (shop-a, shop-b ACTIVE, shop-c chờ duyệt; owner/staff theo quyền; quy tắc hoa hồng mặc định 600 bps, "
                "shop-b 400 bps; 3 khách; offer SKU-1/SKU-2/SKU-P2/CON-*) + nova_sim; file chạy trong BEGIN … ROLLBACK.")
 SCRIPT_TESTS = {
@@ -181,7 +190,7 @@ def main():
         f"| pg_prove | `{summary or 'không có output'}` |",
         f"| Quy tắc nghiệp vụ có ít nhất 1 test PASS | {len(RULES) - len(uncovered)} / {len(RULES)} |",
         "",
-        "Công cụ: pgTAP 1.3.4 + pg_prove 3.37 trên PostgreSQL 18.7 (container `nova-postgres`). Các test concurrency dùng **2 kết nối dblink thật**. Mỗi kịch bản kiểm tra trước rằng phiên B **đang bị chặn bởi khóa** (`pg_stat_activity.wait_event_type = 'Lock'`), sau đó mới commit phiên A.",
+        f"Công cụ: {tool_versions(res_dir)} (container `nova-postgres`). Các test concurrency dùng **2 kết nối dblink thật**. Mỗi kịch bản kiểm tra trước rằng phiên B **đang bị chặn bởi khóa** (`pg_stat_activity.wait_event_type = 'Lock'`), sau đó mới commit phiên A.",
         "",
         "| Nhóm | PASS | FAIL | NOT RUN |",
         "|---|---|---|---|",

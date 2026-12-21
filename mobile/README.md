@@ -1,6 +1,6 @@
 # Nova Mobile — Flutter (Phase 03)
 
-App khách hàng của Nova, viết bằng **Flutter 3.50 / Dart 3.14**, chạy trên **Android và iOS** (kiểm thử thêm
+App khách hàng của Nova, viết bằng **Flutter** (3.50+, Dart 3.14+), chạy trên **Android và iOS** (kiểm thử thêm
 trên web). Kiến trúc theo **hướng dẫn chính thức của Flutter** (MVVM, repository, `provider`, `go_router`).
 Lý thuyết và lý do của từng lựa chọn: [docs/03.1-ly-thuyet-va-kien-truc.md](docs/03.1-ly-thuyet-va-kien-truc.md).
 
@@ -71,5 +71,5 @@ test/                          mirror lib/ + testing/fakes.dart (HTTP giả, tok
 integration_test/              E2E trên thiết bị
 ```
 
-Thư viện (đều đã phát hành > 2 tuần): `provider` 6.1.5, `go_router` 18.1.4, `dio` 5.11.1,
-`flutter_secure_storage` 11.2.0, `material_ui` 1.11.1 (Material tách thành package từ Flutter 3.50).
+Thư viện chính: `provider`, `go_router`, `dio`, `flutter_secure_storage`, `material_ui` (Material tách thành package
+từ Flutter 3.50). Phiên bản khai báo trong `pubspec.yaml`; Dependabot chỉ nâng lên bản đã phát hành ít nhất 14 ngày.

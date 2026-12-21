@@ -34,6 +34,10 @@ Write-Step "Running pgTAP suite (pg_prove)"
 $tests = Get-ChildItem (Join-Path $NovaRoot 'database/tests') -Filter '*.sql' | Sort-Object Name | ForEach-Object { "/nova/database/tests/$($_.Name)" }
 $tap = Invoke-Native docker (@('exec', $Container, 'pg_prove', '-U', 'postgres', '-d', 'nova_test', '--verbose', '--timer') + $tests)
 $tap | Set-Content -Encoding utf8 (Join-Path $results 'pgtap-output.txt')
+# Record the real tool versions of this run (read by generate_test_report.py; never hard-coded in docs).
+$pgVer = (docker exec $Container psql -X -At -U postgres -d nova_test -c "SELECT split_part(current_setting('server_version'), ' ', 1) || ' ' || (SELECT extversion FROM pg_extension WHERE extname = 'pgtap')").Trim() -split ' '
+$proveVer = [regex]::Match(((Invoke-Native docker @('exec', $Container, 'pg_prove', '--version')) -join ' '), '\d+(\.\d+)+').Value
+@("postgres=$($pgVer[0])", "pgtap=$($pgVer[1])", "pg_prove=$proveVer") | Set-Content -Encoding utf8 (Join-Path $results 'tool-versions.txt')
 $tap | Select-String -Pattern '^(not ok|Result:|Files=|Tests=|\S+\.sql \.)' | ForEach-Object { Write-Host "  $_" }
 
 Write-Step "Migration checks"

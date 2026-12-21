@@ -212,7 +212,7 @@ Mỗi bộ test chạy trên database riêng được tạo lại từ đầu, *
 | Lệnh | Phạm vi | Quy mô |
 |---|---|---|
 | `.\scripts\test-db.ps1` | Schema, ràng buộc, cô lập shop, thanh toán/đối soát, bảo mật, đồng thời (đa kết nối thật) | 198 assertion pgTAP / 7 file |
-| `.\scripts\test-backend.ps1` | Test tích hợp Spring Boot trên PostgreSQL thật (`nova_api_test`) | 101 test JUnit |
+| `.\scripts\test-backend.ps1` | Test tích hợp Spring Boot trên PostgreSQL thật (`nova_api_test`) | 103 test JUnit |
 | `.\scripts\test-api.ps1` | Chạy backend cổng 18080 + Postman collection qua newman, đọc OTP thật từ Mailpit | 64 request / 184 assertion |
 | `.\scripts\test-mobile.ps1 [-Device <id>]` | `flutter analyze` + unit/widget test; có `-Device` thì thêm E2E trên thiết bị | 53 test + 1 E2E |
 

@@ -3,7 +3,7 @@ description: "Nova - Mua đúng món. Sống đúng gu."
 publish_to: 'none'
 
 # build-name = versionName (Android) / CFBundleShortVersionString (iOS); build-number = versionCode / CFBundleVersion.
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.14.0

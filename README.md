@@ -37,6 +37,7 @@ cho phụ kiện công nghệ và góc học tập/làm việc.
 - [Dữ liệu demo](#dữ-liệu-demo)
 - [Tài liệu](#tài-liệu)
 - [Lộ trình](#lộ-trình)
+- [Phân công nhóm](#phân-công-nhóm)
 - [Bảo mật](#bảo-mật)
 - [Quy ước đóng góp](#quy-ước-đóng-góp)
 - [Giấy phép](#giấy-phép)
@@ -233,7 +234,7 @@ Báo cáo kiểm thử database được sinh từ lần chạy thật: [docs/da
 | Lệnh | Việc làm |
 |---|---|
 | `.\scripts\start-db.ps1` / `.\scripts\stop-db.ps1` | Bật/tắt container (dữ liệu giữ trong volume `nova_pgdata`) |
-| `.\scripts\start-firebase.ps1` | Chạy Firebase emulator cho app (giao diện http://localhost:4000) |
+| `.\scripts\start-firebase.ps1 [-TestRules]` | Chạy Firebase emulator (giao diện http://localhost:4000), hoặc kiểm tra security rules |
 | `.\scripts\migrate-db.ps1 [-Command info\|validate] [-Database nova_test]` | Chạy Flyway (`clean` luôn bị tắt) |
 | `.\scripts\seed-db.ps1 [-Reset] [-Database <db>]` | Nạp dữ liệu demo; `-Reset` **xóa** và tái lập database đích |
 | `.\scripts\backup-db.ps1` · `.\scripts\restore-db.ps1 -File <dump> -Verify` | Sao lưu ra `database/backup/` · khôi phục vào `nova_restore_check` và kiểm tra |
@@ -284,6 +285,127 @@ Tài liệu của phiên bản single-vendor v2 (đã được v3 thay thế) xe
 - [x] **03.1** — App Flutter: khung app, đăng nhập/đăng ký/xác thực email
 - [ ] **02.4+** — Catalog công khai, giỏ hàng, checkout
 - [x] **03.2** — Sổ địa chỉ trên app, SQLite, Shared Preferences, Firebase
+- [ ] **03.3+** — Các tính năng trong [Phân công nhóm](#phân-công-nhóm)
+
+## Phân công nhóm
+
+Mỗi người làm **trọn một tính năng**, từ API đến màn hình và test. Như vậy ai cũng có phần riêng để demo và trả lời
+vấn đáp. Database đã có sẵn bảng cho các tính năng dưới đây; việc còn lại là viết API và giao diện.
+
+| Người | Tính năng | Bài trong giáo trình cần nắm chắc | Nhánh |
+|---|---|---|---|
+| **Thành viên 1** (nhóm trưởng): _điền tên_ | Danh mục, tìm kiếm, chi tiết sản phẩm | Bài 3, 4 (widget, layout, điều hướng); Bài 6 (JSON, REST) | `feature/catalog` |
+| **Thành viên 2**: _điền tên_ | Giỏ hàng, đặt hàng, đơn hàng | Bài 7 (Provider, so sánh BLoC và GetX) | `feature/cart-checkout` |
+| **Thành viên 3**: _điền tên_ | Firebase: chat hai chiều, thông báo đẩy | Bài 6 (Firebase Auth, Firestore, Realtime Database) | `feature/firebase-care` |
+| **Thành viên 4**: _điền tên_ | Quét mã vạch, Nova Fit, yêu thích | Bài 6 (SQLite, Shared Preferences); dùng plugin và quyền camera | `feature/scan-fit` |
+| **Thành viên 5**: _điền tên_ | Hồ sơ, đánh giá, đa ngôn ngữ, phát hành | Bài 4 (đa ngôn ngữ, trợ năng, animation); Bài 8 (xuất bản) | `feature/account-release` |
+
+Bài 2 (Dart: null safety, `Future`, `Stream`, `async/await`, OOP) thì cả nhóm đều phải nắm.
+
+### Thành viên 1 — Danh mục và sản phẩm
+
+- [ ] API công khai: danh mục, danh sách sản phẩm (lọc, tìm, phân trang), chi tiết theo `slug`, các shop đang bán. Đọc giá
+      từ view `v_public_listing_variants`, không tự nối bảng.
+- [ ] App: trang chủ dạng lưới (`GridView`), tìm kiếm, lọc theo danh mục, tải thêm khi cuộn, trang chi tiết.
+- [ ] Đủ trạng thái đang tải, rỗng, lỗi, mất mạng.
+- [ ] Ảnh: dữ liệu mẫu mới chỉ có đường dẫn `/media/products/...`, chưa có file. Thêm ảnh được phép dùng và cho backend phục vụ.
+- [ ] Review pull request của cả nhóm.
+
+**Xong khi:** mở app thấy sản phẩm mẫu, tìm được, xem được chi tiết và giá của từng shop.
+**Làm đầu tiên**, vì thành viên 2, 4 và 5 cần dữ liệu sản phẩm.
+
+### Thành viên 2 — Giỏ hàng và đặt hàng
+
+- [ ] API giỏ hàng: xem, thêm, đổi số lượng, xóa.
+- [ ] API checkout thanh toán khi nhận hàng (COD), có header `Idempotency-Key` để bấm hai lần không tạo hai đơn.
+- [ ] API danh sách đơn, chi tiết đơn, hủy đơn của một shop khi còn chờ.
+- [ ] App: giỏ hàng nhóm theo shop, chọn địa chỉ từ Sổ địa chỉ có sẵn, xác nhận, lịch sử đơn.
+- [ ] Hiện lỗi rõ ràng khi hết hàng hoặc giá vừa đổi.
+
+**Xong khi:** đặt được một đơn gồm hàng của hai shop và thấy đơn được tách theo shop.
+**Đọc trước:** [backend-handoff.md](docs/database/backend-handoff.md) mục 7–10 và 15. Tồn kho và tổng tiền do database tính.
+
+### Thành viên 3 — Firebase và Nova Care
+
+- [ ] Backend cấp Firebase **custom token** theo tài khoản Nova, thay cho đăng nhập ẩn danh, để đổi máy vẫn còn tin nhắn.
+- [ ] Màn hình cho nhân viên (role `PLATFORM_STAFF`) xem danh sách cuộc trò chuyện và trả lời.
+- [ ] Thông báo đẩy bằng Firebase Cloud Messaging khi có tin trả lời hoặc đơn đổi trạng thái; gửi từ backend.
+- [ ] Cập nhật security rules cho vai trò nhân viên và thêm ca kiểm tra vào `mobile/firebase/test_rules.py`.
+
+**Xong khi:** hai máy chat qua lại tức thời, và máy đang tắt màn hình vẫn nhận thông báo.
+**Cẩn thận:** file service account là bí mật, không bao giờ đưa lên git. Cloud Functions và Cloud Storage cần gói trả phí
+Blaze nên không dùng.
+
+### Thành viên 4 — Quét mã vạch, Nova Fit, yêu thích
+
+- [ ] API tìm sản phẩm theo mã vạch (`product_variants.barcode`), kiểm tra tương thích với thiết bị, thiết bị của tôi, yêu thích.
+- [ ] App: quét mã bằng camera (`mobile_scanner`), xử lý khi người dùng từ chối quyền, có ô nhập mã bằng tay.
+- [ ] Nova Fit: chọn thiết bị của mình, xem kết luận tương thích **kèm nguồn**. Không có dữ liệu thì ghi "Chưa rõ".
+- [ ] Lưu lịch sử quét bằng SQLite; tăng phiên bản database và viết `onUpgrade`, không xóa dữ liệu cũ.
+
+**Dữ liệu mẫu:** mới có 5 biến thể có mã vạch, ví dụ `8930000000013`; tạo mã này thành ảnh để quét thử.
+
+**Xong khi:** quét một mã trong dữ liệu mẫu ra đúng sản phẩm và biết có hợp với máy của mình không.
+
+### Thành viên 5 — Tài khoản, trải nghiệm, phát hành
+
+- [ ] API và màn hình: sửa hồ sơ, đổi mật khẩu, đánh giá sản phẩm đã mua, danh sách thông báo.
+- [ ] Đa ngôn ngữ Việt/Anh bằng `flutter_localizations` và file ARB; lưu lựa chọn bằng Shared Preferences.
+- [ ] Animation (`Hero` từ danh sách sang chi tiết), nhãn cho trình đọc màn hình, cỡ chữ lớn không vỡ giao diện.
+- [ ] Icon và màn hình chờ của app; bản phát hành kèm APK (mục [Phát hành](#phát-hành)).
+- [ ] Gom báo cáo, slide, kịch bản demo; quay video demo dự phòng.
+
+**Xong khi:** đổi ngôn ngữ được ngay trong app và có APK trên trang Releases.
+
+### Thứ tự thực hiện
+
+| Giai đoạn | Việc | Điều kiện để qua giai đoạn sau |
+|---|---|---|
+| 1. Chuẩn bị | Cả nhóm chạy được dự án trên máy mình; thống nhất tên và dữ liệu JSON của từng API | Mỗi người chạy `test-mobile.ps1` đạt |
+| 2. Nền | TV1 xong API sản phẩm. Người khác làm giao diện trước với repository giả (xem `mobile/test/testing/fakes.dart`) | API sản phẩm đã vào `main` |
+| 3. Tính năng | Mỗi người hoàn thành phần của mình, chia thành nhiều pull request nhỏ | Mọi mục "Xong khi" đều đạt |
+| 4. Ghép | Ngừng thêm tính năng; sửa lỗi, chạy E2E, thử trên điện thoại thật | CI xanh, demo trọn luồng không lỗi |
+| 5. Vấn đáp | Tập demo, hỏi chéo nhau | Mỗi người giải thích được phần mình và luồng chung |
+
+**Thiếu thời gian thì cắt theo thứ tự:** animation, lịch sử quét, đánh giá, thông báo đẩy. Giữ lại sản phẩm → giỏ hàng → đặt hàng → chat.
+
+### Cách làm việc hằng ngày
+
+```powershell
+git switch main; git pull
+git switch -c feature/<tên-việc>
+# sửa code, rồi chạy test phần mình đụng tới:
+.\scripts\test-backend.ps1        # nếu sửa backend
+.\scripts\test-mobile.ps1         # nếu sửa app
+git add <file>; git commit -m "Add product search"
+git push -u origin HEAD
+gh pr create --fill               # hoặc mở pull request trên GitHub
+```
+
+- Không push thẳng vào `main`. Pull request cần CI xanh và **một người khác xem** trước khi merge.
+- Mỗi pull request chỉ một việc nhỏ, merge sớm. `router.dart`, `dependencies.dart` và `pubspec.yaml` ai cũng sửa, để lâu
+  dễ xung đột.
+- Đổi database: báo nhóm để giữ số migration tiếp theo (bắt đầu từ `V034`), không sửa migration cũ.
+- Backend theo mẫu `com.nova.identity` (`web` → `application` → `domain`); app theo mẫu Sổ địa chỉ
+  (`ui/addresses` → `AddressRepository` → `AddressApiService`).
+- Một việc coi là xong khi có test, chạy được trên máy ảo, có xử lý lỗi và tài liệu đã cập nhật.
+- Dùng AI hỗ trợ được, nhưng người mở pull request phải **tự giải thích được từng đoạn code**. Vấn đáp hỏi đúng chỗ này.
+
+### Chuẩn bị vấn đáp
+
+Đọc [mobile/docs/03.1](mobile/docs/03.1-ly-thuyet-va-kien-truc.md) (kiến trúc) và
+[mobile/docs/03.2](mobile/docs/03.2-luu-tru-va-firebase.md) (lưu trữ, Firebase, câu hỏi thường gặp). Ai cũng phải trả lời được:
+
+1. Bấm một nút thì dữ liệu đi qua những lớp nào rồi quay lại màn hình?
+2. Vì sao dữ liệu này ở PostgreSQL, dữ liệu kia ở Firebase, SQLite hay Shared Preferences?
+3. Mất mạng, token hết hạn hoặc bấm hai lần thì app xử lý ra sao?
+4. `setState`, Provider, BLoC và GetX khác nhau thế nào, vì sao nhóm chọn Provider?
+
+### Quyền truy cập
+
+Chủ repo cần mời từng thành viên vào GitHub (Settings → Collaborators) và, với người làm Firebase, vào
+[Firebase Console](https://console.firebase.google.com/project/nova-store-hutech/settings/iam). Mỗi người tự tạo `.env` trên
+máy mình, không gửi `.env` hay khóa ký qua chat.
 
 ## Bảo mật
 

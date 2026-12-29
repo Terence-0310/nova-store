@@ -6,11 +6,11 @@ import 'package:flutter/foundation.dart';
 /// flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8080
 /// ```
 class AppConfig {
-  const AppConfig({required this.apiBaseUrl, this.firebaseEmulatorHost = 'localhost'});
+  const AppConfig({required this.apiBaseUrl, this.firebaseEmulatorHost = ''});
 
   final String apiBaseUrl;
 
-  /// Where the Firebase Emulator Suite runs; only used with a `demo-` project (firebase_options.dart).
+  /// Host of the local Firebase Emulator Suite (tests, offline development). Empty: the real project.
   final String firebaseEmulatorHost;
 
   static const _apiBaseUrl = String.fromEnvironment('API_BASE_URL');
@@ -23,7 +23,7 @@ class AppConfig {
     final devHost = isAndroid ? '10.0.2.2' : 'localhost';
     return AppConfig(
       apiBaseUrl: _apiBaseUrl.isNotEmpty ? _apiBaseUrl : 'http://$devHost:8080',
-      firebaseEmulatorHost: _firebaseEmulatorHost.isNotEmpty ? _firebaseEmulatorHost : devHost,
+      firebaseEmulatorHost: _firebaseEmulatorHost,
     );
   }
 }

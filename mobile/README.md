@@ -15,13 +15,16 @@ Cần: Flutter 3.50+, backend đang chạy (xem `../backend/README.md`), Mailpit
 (`docker compose --profile mail up -d mailpit`, hộp thư http://localhost:8026).
 
 ```powershell
-.\scripts\start-firebase.ps1                            # cửa sổ riêng: Firebase emulator (tab Cần mua, Hỗ trợ)
 cd mobile
 flutter pub get
 flutter run -d chrome                                   # web: backend http://localhost:8080
 flutter run -d emulator-5554                            # Android emulator: backend http://10.0.2.2:8080
 flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8080   # điện thoại thật cùng mạng LAN
 ```
+
+**Firebase:** app dùng dự án thật `nova-store-hutech`, cần Internet cho tab Cần mua và Hỗ trợ. Muốn dùng emulator trên máy:
+chạy `.\scripts\start-firebase.ps1` ở cửa sổ riêng rồi thêm `--dart-define=FIREBASE_EMULATOR_HOST=10.0.2.2`
+(web: `localhost`) vào `flutter run`.
 
 **Windows + đường dẫn có dấu:** Gradle wrapper không chạy được từ thư mục có ký tự tiếng Việt
 ("Thiết bị di động"). Build Android từ một ổ ảo: `subst N: "<đường dẫn tới thư mục Nova>"` rồi `cd N:\mobile`

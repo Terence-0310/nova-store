@@ -51,6 +51,16 @@ abstract final class Validators {
     return _phone.hasMatch(v) ? null : 'Số điện thoại gồm 9–14 chữ số, có thể bắt đầu bằng +';
   }
 
+  static String? requiredPhone(String? value) =>
+      (value?.trim() ?? '').isEmpty ? 'Vui lòng nhập số điện thoại' : phone(value);
+
+  /// Required text of at most [max] characters (address fields).
+  static String? Function(String?) requiredText(String name, int max) => (value) {
+        final v = value?.trim() ?? '';
+        if (v.isEmpty) return 'Vui lòng nhập $name';
+        return v.length > max ? 'Tối đa $max ký tự' : null;
+      };
+
   static String? otp(String? value) =>
       _otp.hasMatch(value?.trim() ?? '') ? null : 'Mã xác thực gồm 6 chữ số';
 }

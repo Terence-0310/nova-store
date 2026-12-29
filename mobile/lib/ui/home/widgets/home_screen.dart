@@ -1,13 +1,14 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
+import '../../../data/repositories/settings/settings_repository.dart';
 import '../../../domain/models/user.dart';
 import '../../../routing/routes.dart';
 import '../../core/themes/nova_theme.dart';
-import '../../core/ui/nova_widgets.dart';
 import '../view_models/home_view_model.dart';
 
-/// Home + profile for step 03.1. Catalog and shopping come in later steps.
+/// Home: profile, address book and settings.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.viewModel});
 
@@ -46,8 +47,19 @@ class HomeScreen extends StatelessWidget {
                 ],
                 _ProfileCard(user: user),
                 const SizedBox(height: 16),
-                const InfoBanner('Danh mục sản phẩm và giỏ hàng sẽ có ở các bước tiếp theo.',
-                    icon: Icons.storefront_outlined),
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    key: const Key('home.addresses'),
+                    leading: const Icon(Icons.location_on_outlined),
+                    title: const Text('Sổ địa chỉ'),
+                    subtitle: const Text('Xem được cả khi mất mạng'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.go(Routes.addresses),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const _ThemeCard(),
               ],
             ],
           ),
@@ -72,8 +84,41 @@ class _VerifyEmailCard extends StatelessWidget {
           children: [
             const Icon(Icons.mark_email_unread_outlined, color: NovaColors.primary),
             const SizedBox(width: 12),
-            const Expanded(child: Text('Email của bạn chưa được xác thực.')),
+            const Expanded(
+              child: Text('Email của bạn chưa được xác thực.', style: TextStyle(color: NovaColors.primary)),
+            ),
             TextButton(key: const Key('home.verify'), onPressed: onVerify, child: const Text('Xác thực')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ThemeCard extends StatelessWidget {
+  const _ThemeCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.watch<SettingsRepository>();
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text('Giao diện', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 12),
+            SegmentedButton<ThemeMode>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: ThemeMode.system, label: Text('Hệ thống')),
+                ButtonSegment(value: ThemeMode.light, label: Text('Sáng')),
+                ButtonSegment(value: ThemeMode.dark, label: Text('Tối')),
+              ],
+              selected: {settings.themeMode},
+              onSelectionChanged: (selection) => settings.setThemeMode(selection.first),
+            ),
           ],
         ),
       ),
@@ -109,7 +154,7 @@ class _ProfileCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(user.fullName, style: text.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-                      Text(user.email, style: text.bodyMedium?.copyWith(color: Colors.black54)),
+                      Text(user.email, style: text.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                     ],
                   ),
                 ),
@@ -150,7 +195,7 @@ class _Row extends StatelessWidget {
         children: [
           Icon(icon, size: 20, color: NovaColors.brand),
           const SizedBox(width: 12),
-          SizedBox(width: 96, child: Text(label, style: const TextStyle(color: Colors.black54))),
+          SizedBox(width: 96, child: Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant))),
           Expanded(child: Text(value, style: const TextStyle(fontWeight: FontWeight.w600))),
         ],
       ),

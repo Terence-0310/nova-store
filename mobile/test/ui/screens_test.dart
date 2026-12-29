@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nova_mobile/data/repositories/auth/auth_repository.dart';
+import 'package:nova_mobile/data/repositories/settings/settings_repository.dart';
 import 'package:nova_mobile/routing/router.dart';
 import 'package:nova_mobile/ui/core/themes/nova_theme.dart';
 import 'package:nova_mobile/utils/result.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../testing/fakes.dart';
 
@@ -17,8 +19,13 @@ Future<void> pumpApp(WidgetTester tester, FakeAuthRepository repository) async {
   addTearDown(tester.view.reset);
   final router = buildRouter(repository);
   addTearDown(router.dispose);
-  await tester.pumpWidget(ChangeNotifierProvider<AuthRepository>.value(
-    value: repository,
+  SharedPreferences.setMockInitialValues({});
+  final preferences = await SharedPreferences.getInstance();
+  await tester.pumpWidget(MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AuthRepository>.value(value: repository),
+      ChangeNotifierProvider(create: (_) => SettingsRepository(preferences)),
+    ],
     child: MaterialApp.router(theme: NovaTheme.light(), routerConfig: router),
   ));
   await tester.pumpAndSettle();

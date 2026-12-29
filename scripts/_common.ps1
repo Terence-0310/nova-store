@@ -3,6 +3,8 @@
 $ErrorActionPreference = 'Stop'
 $script:NovaRoot = Split-Path -Parent $PSScriptRoot
 $script:Container = 'nova-postgres'
+# Major 15 runs on JDK 21 like the backend; major 16 needs JDK 25.
+$script:FirebaseTools = 'firebase-tools@15'
 Set-Location $script:NovaRoot
 
 function Import-NovaEnv {

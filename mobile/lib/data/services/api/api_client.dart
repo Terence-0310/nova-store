@@ -64,6 +64,13 @@ class ApiClient {
   Future<Result<T>> post<T>(String path, T Function(dynamic data) parse, {Object? body, bool public = false}) =>
       send(() => _authorized.post<dynamic>(path, data: body, options: _options(public)), parse);
 
+  Future<Result<T>> put<T>(String path, T Function(dynamic data) parse, {Object? body}) =>
+      send(() => _authorized.put<dynamic>(path, data: body, options: _options(false)), parse);
+
+  /// DELETE answers 204 without a body, so there is nothing to parse.
+  Future<Result<void>> delete(String path) =>
+      send<void>(() => _authorized.delete<dynamic>(path, options: _options(false)), (_) {});
+
   static Options _options(bool public) => Options(extra: {AuthInterceptor.public: public});
 
   /// Runs [call] and maps both transport and payload failures to [ApiException].

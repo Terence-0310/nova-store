@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/services/api/api_exception.dart';
+import '../../../utils/cloud_exception.dart';
 import '../../../utils/command.dart';
 import '../themes/nova_theme.dart';
 
 /// Human-readable message for any failure coming out of the data layer.
 String errorMessage(Exception? error) => switch (error) {
-      ApiException(:final message) => message,
+      ApiException(:final message) || CloudException(:final message) => message,
       _ => 'Đã có lỗi xảy ra, vui lòng thử lại.',
     };
 
@@ -38,9 +39,9 @@ class AuthScaffold extends StatelessWidget {
                   const SizedBox(height: 24),
                   Text(title,
                       textAlign: TextAlign.center,
-                      style: text.headlineSmall?.copyWith(color: NovaColors.primary, fontWeight: FontWeight.w800)),
+                      style: text.headlineSmall?.copyWith(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
-                  Text(subtitle, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: Colors.black54)),
+                  Text(subtitle, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                   const SizedBox(height: 28),
                   child,
                 ],
@@ -71,7 +72,8 @@ class NovaLogo extends StatelessWidget {
             style: Theme.of(context)
                 .textTheme
                 .headlineMedium
-                ?.copyWith(color: NovaColors.primary, fontWeight: FontWeight.w900, letterSpacing: -0.5)),
+                ?.copyWith(
+                    color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w900, letterSpacing: -0.5)),
       ],
     );
   }
@@ -197,4 +199,38 @@ class _PasswordFieldState extends State<PasswordField> {
       ),
     );
   }
+}
+
+/// Centred icon + text for an empty list or a list that could not be loaded.
+class EmptyState extends StatelessWidget {
+  const EmptyState({super.key, required this.icon, required this.message, this.onRetry});
+
+  final IconData icon;
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          children: [
+            Icon(icon, size: 56, color: NovaColors.brand),
+            const SizedBox(height: 16),
+            Text(message, textAlign: TextAlign.center),
+            if (onRetry case final retry?) TextButton(onPressed: retry, child: const Text('Thử lại')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Runs [command] and shows its error, if any, in a snack bar. Returns true on success.
+Future<bool> runWithFeedback(BuildContext context, Command<Object?> command, Future<void> Function() run) async {
+  final messenger = ScaffoldMessenger.of(context);
+  await run();
+  if (command.error) messenger.showSnackBar(SnackBar(content: Text(errorMessage(command.exception))));
+  return command.completed;
 }

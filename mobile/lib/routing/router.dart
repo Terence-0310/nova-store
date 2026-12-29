@@ -3,7 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../data/repositories/auth/auth_repository.dart';
+import '../domain/models/address.dart';
 import '../domain/models/user.dart';
+import '../ui/addresses/view_models/address_form_view_model.dart';
+import '../ui/addresses/view_models/addresses_view_model.dart';
+import '../ui/addresses/widgets/address_form_screen.dart';
+import '../ui/addresses/widgets/addresses_screen.dart';
 import '../ui/auth/login/view_models/login_view_model.dart';
 import '../ui/auth/login/widgets/login_screen.dart';
 import '../ui/auth/register/view_models/register_view_model.dart';
@@ -12,7 +17,12 @@ import '../ui/auth/verify_email/view_models/verify_email_view_model.dart';
 import '../ui/auth/verify_email/widgets/verify_email_screen.dart';
 import '../ui/home/view_models/home_view_model.dart';
 import '../ui/home/widgets/home_screen.dart';
+import '../ui/shell/app_shell.dart';
+import '../ui/shopping/view_models/shopping_list_view_model.dart';
+import '../ui/shopping/widgets/shopping_list_screen.dart';
 import '../ui/splash/splash_screen.dart';
+import '../ui/support/view_models/support_chat_view_model.dart';
+import '../ui/support/widgets/support_chat_screen.dart';
 import 'routes.dart';
 
 /// Declarative navigation. The router listens to [AuthRepository] (`refreshListenable`): signing in,
@@ -45,12 +55,61 @@ GoRouter buildRouter(AuthRepository authRepository) => GoRouter(
             (viewModel) => VerifyEmailScreen(viewModel: viewModel),
           ),
         ),
-        GoRoute(
-          path: Routes.home,
-          builder: (context, state) => _screen(
-            (context) => HomeViewModel(authRepository: context.read()),
-            (viewModel) => HomeScreen(viewModel: viewModel),
-          ),
+        // Bottom navigation: every tab keeps its own navigation stack and state, and is only built
+        // when it is opened for the first time.
+        StatefulShellRoute.indexedStack(
+          builder: (context, state, shell) => AppShell(shell: shell),
+          branches: [
+            StatefulShellBranch(routes: [
+              GoRoute(
+                path: Routes.home,
+                builder: (context, state) => _screen(
+                  (context) => HomeViewModel(authRepository: context.read()),
+                  (viewModel) => HomeScreen(viewModel: viewModel),
+                ),
+                routes: [
+                  GoRoute(
+                    path: 'addresses',
+                    builder: (context, state) => _screen(
+                      (context) => AddressesViewModel(repository: context.read())..load.execute(),
+                      (viewModel) => AddressesScreen(viewModel: viewModel),
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: 'form',
+                        // extra: the address to edit, or null for a new one.
+                        builder: (context, state) => _screen(
+                          (context) =>
+                              AddressFormViewModel(repository: context.read(), original: state.extra as Address?),
+                          (viewModel) => AddressFormScreen(viewModel: viewModel),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ]),
+            StatefulShellBranch(routes: [
+              GoRoute(
+                path: Routes.shopping,
+                builder: (context, state) => _screen(
+                  (context) => ShoppingListViewModel(
+                      repository: context.read(), accountId: authRepository.currentUser!.id),
+                  (viewModel) => ShoppingListScreen(viewModel: viewModel),
+                ),
+              ),
+            ]),
+            StatefulShellBranch(routes: [
+              GoRoute(
+                path: Routes.support,
+                builder: (context, state) => _screen(
+                  (context) => SupportChatViewModel(
+                      repository: context.read(), accountId: authRepository.currentUser!.id),
+                  (viewModel) => SupportChatScreen(viewModel: viewModel),
+                ),
+              ),
+            ]),
+          ],
         ),
       ],
     );

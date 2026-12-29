@@ -3,10 +3,16 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:nova_mobile/data/repositories/address/address_repository.dart';
 import 'package:nova_mobile/data/repositories/auth/auth_repository.dart';
+import 'package:nova_mobile/data/repositories/shopping/shopping_list_repository.dart';
+import 'package:nova_mobile/data/repositories/support/support_chat_repository.dart';
 import 'package:nova_mobile/data/services/api/api_exception.dart';
 import 'package:nova_mobile/data/services/api/model/auth_api_models.dart';
 import 'package:nova_mobile/data/services/storage/token_store.dart';
+import 'package:nova_mobile/domain/models/address.dart';
+import 'package:nova_mobile/domain/models/chat_message.dart';
+import 'package:nova_mobile/domain/models/shopping_item.dart';
 import 'package:nova_mobile/domain/models/user.dart';
 import 'package:nova_mobile/utils/result.dart';
 
@@ -200,3 +206,122 @@ class FakeAuthRepository extends AuthRepository {
 
 ApiException apiError(String code, {int status = 422, Map<String, Object?> properties = const {}}) =>
     ApiException(code: code, message: 'msg:$code', statusCode: status, properties: properties);
+
+Map<String, dynamic> addressJson(int id, {String name = 'Nguyễn Hoài An', bool isDefault = false, String? label}) => {
+      'id': id,
+      'label': label,
+      'recipientName': name,
+      'recipientPhone': '0901234567',
+      'province': 'TP. Hồ Chí Minh',
+      'ward': 'Phường Thạnh Mỹ Tây',
+      'addressLine': '475A Điện Biên Phủ',
+      'isDefault': isDefault,
+      'createdAt': '2026-12-02T10:00:00Z',
+      'updatedAt': '2026-12-02T10:00:00Z',
+    };
+
+Address sampleAddress(int id, {bool isDefault = false}) => Address.fromJson(addressJson(id, isDefault: isDefault));
+
+/// Address book kept in memory.
+class FakeAddressRepository extends AddressRepository {
+  FakeAddressRepository([List<Address> initial = const []]) : _addresses = List.of(initial);
+
+  final List<Address> _addresses;
+  Exception? failure;
+
+  @override
+  bool offline = false;
+
+  @override
+  List<Address> get addresses => List.unmodifiable(_addresses);
+
+  Result<void> _done(void Function() change) {
+    if (failure case final failure?) return Result.error(failure);
+    change();
+    notifyListeners();
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<void>> load() async {
+    await null; // like the real one, never notifies while the screen is being built
+    return _done(() {});
+  }
+
+  @override
+  Future<Result<void>> save(AddressDraft draft, {int? id, bool makeDefault = false}) async => _done(() {
+        _addresses.removeWhere((a) => a.id == id);
+        _addresses.add(Address(id: id ?? _addresses.length + 1, details: draft, isDefault: makeDefault));
+      });
+
+  @override
+  Future<Result<void>> makeDefault(int id) async => _done(() {
+        for (final (i, a) in _addresses.indexed.toList()) {
+          _addresses[i] = Address(id: a.id, details: a.details, isDefault: a.id == id);
+        }
+      });
+
+  @override
+  Future<Result<void>> delete(int id) async => _done(() => _addresses.removeWhere((a) => a.id == id));
+}
+
+/// Realtime Database replacement: every write is pushed to the listeners.
+class FakeShoppingListRepository implements ShoppingListRepository {
+  final _changes = StreamController<List<ShoppingItem>>.broadcast();
+  List<ShoppingItem> items = [];
+  Exception? failure;
+
+  Result<void> _write(List<ShoppingItem> value) {
+    if (failure case final failure?) return Result.error(failure);
+    _changes.add(items = value);
+    return const Result.ok(null);
+  }
+
+  @override
+  Stream<List<ShoppingItem>> watch(String accountId) async* {
+    yield items;
+    yield* _changes.stream;
+  }
+
+  @override
+  Future<Result<void>> add(String accountId, String name) async =>
+      _write([ShoppingItem(id: '${items.length}', name: name, done: false), ...items]);
+
+  @override
+  Future<Result<void>> setDone(String accountId, String itemId, bool done) async => _write([
+        for (final i in items) i.id == itemId ? ShoppingItem(id: i.id, name: i.name, done: done) : i,
+      ]);
+
+  @override
+  Future<Result<void>> remove(String accountId, String itemId) async =>
+      _write(items.where((i) => i.id != itemId).toList());
+}
+
+/// Firestore replacement; [receive] simulates an answer from Nova Care.
+class FakeSupportChatRepository implements SupportChatRepository {
+  final _changes = StreamController<List<ChatMessage>>.broadcast();
+  List<ChatMessage> messages = [];
+  Exception? failure;
+  Exception? watchFailure;
+
+  void _push(String text, {required bool fromCustomer}) => _changes.add(messages = [
+        ChatMessage(id: '${messages.length}', text: text, fromCustomer: fromCustomer, sentAt: DateTime(2026, 12, 29, 9)),
+        ...messages,
+      ]);
+
+  void receive(String text) => _push(text, fromCustomer: false);
+
+  @override
+  Stream<List<ChatMessage>> watch(String accountId) async* {
+    if (watchFailure case final failure?) throw failure;
+    yield messages;
+    yield* _changes.stream;
+  }
+
+  @override
+  Future<Result<void>> send(String accountId, String text) async {
+    if (failure case final failure?) return Result.error(failure);
+    _push(text, fromCustomer: true);
+    return const Result.ok(null);
+  }
+}

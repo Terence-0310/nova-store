@@ -18,33 +18,42 @@ abstract final class NovaTheme {
   static const largeRadius = 24.0;
   static const minTouchTarget = 48.0;
 
-  static ThemeData light() {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: NovaColors.primary,
-      primary: NovaColors.primary,
-      secondary: NovaColors.brand,
-      tertiary: NovaColors.peach,
-      surface: NovaColors.surface,
-      error: NovaColors.error,
-    );
+  static ThemeData light() => _build(ColorScheme.fromSeed(
+        seedColor: NovaColors.primary,
+        primary: NovaColors.primary,
+        secondary: NovaColors.brand,
+        tertiary: NovaColors.peach,
+        surface: NovaColors.surface,
+        error: NovaColors.error,
+      ));
+
+  static ThemeData dark() => _build(ColorScheme.fromSeed(
+        seedColor: NovaColors.primary,
+        brightness: Brightness.dark,
+      ));
+
+  static ThemeData _build(ColorScheme scheme) {
+    final light = scheme.brightness == Brightness.light;
+    final raised = light ? Colors.white : scheme.surfaceContainerHigh;
+    final outline = light ? NovaColors.mist : scheme.outlineVariant;
     final rounded = RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius));
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: NovaColors.surface,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: NovaColors.surface,
-        foregroundColor: NovaColors.primary,
+      scaffoldBackgroundColor: scheme.surface,
+      appBarTheme: AppBarTheme(
+        backgroundColor: scheme.surface,
+        foregroundColor: scheme.primary,
         elevation: 0,
         centerTitle: true,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: raised,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(radius)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius),
-          borderSide: const BorderSide(color: NovaColors.mist, width: 1.5),
+          borderSide: BorderSide(color: outline, width: 1.5),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius),
@@ -65,11 +74,11 @@ abstract final class NovaTheme {
         style: TextButton.styleFrom(minimumSize: const Size(minTouchTarget, minTouchTarget)),
       ),
       cardTheme: CardThemeData(
-        color: Colors.white,
+        color: raised,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(largeRadius),
-          side: const BorderSide(color: NovaColors.mist),
+          side: BorderSide(color: outline),
         ),
       ),
       snackBarTheme: SnackBarThemeData(behavior: SnackBarBehavior.floating, shape: rounded),

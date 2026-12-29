@@ -118,6 +118,25 @@ jobs:
           path: coverage-mobile.json
           retention-days: 7
 
+  firebase-rules:
+    name: Firebase security rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # Local emulators only ("demo-" project): no credentials involved.
+      - name: Test rules against the emulators
+        run: npx -y firebase-tools@15 emulators:exec --project demo-nova "python3 -I firebase/test_rules.py"
+
   coverage-badges:
     name: Publish coverage badges
     needs: [database-backend, mobile]

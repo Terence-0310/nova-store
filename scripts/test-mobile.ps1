@@ -1,7 +1,8 @@
 # Flutter app checks. Never touches nova_dev.
 #   .\scripts\test-mobile.ps1                          -> flutter analyze + unit/widget tests (no device needed)
 #   .\scripts\test-mobile.ps1 -Device emulator-5554    -> + end-to-end test on a device/emulator:
-#        reseeds nova_api_test, starts Mailpit and the backend on port 18080, runs integration_test/
+#        reseeds nova_api_test, starts Mailpit, the backend on port 18080 and the Firebase emulators,
+#        runs integration_test/. Needs Node.js; stop scripts/start-firebase.ps1 first (same ports).
 #
 # Windows note: Gradle's wrapper cannot start from a path with non-ASCII characters
 # ("Thiết bị di động"), so the device run maps the project to a temporary drive letter (subst)
@@ -70,8 +71,10 @@ try {
     Write-Step "End-to-end test on $Device (emulator reaches the host at 10.0.2.2)"
     Push-Location "${Drive}:\mobile"
     try {
-        Invoke-Step flutter @('test', 'integration_test', '-d', $Device,
-            "--dart-define=API_BASE_URL=http://10.0.2.2:$Port", '--dart-define=MAILPIT_URL=http://10.0.2.2:8026') 'integration test'
+        # emulators:exec starts the emulators, runs the command and always stops them again.
+        $test = "flutter test integration_test -d $Device --dart-define=API_BASE_URL=http://10.0.2.2:$Port " +
+            '--dart-define=MAILPIT_URL=http://10.0.2.2:8026'
+        Invoke-Step npx.cmd @('-y', $FirebaseTools, 'emulators:exec', '--project', 'demo-nova', $test) 'integration test'
     } finally { Pop-Location }
 } finally {
     if ($mapped) { subst "${Drive}:" /d }

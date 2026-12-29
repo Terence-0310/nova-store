@@ -114,7 +114,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text('8–64 ký tự, có ít nhất một chữ cái và một chữ số.',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.black54)),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                   const SizedBox(height: 16),
                   PasswordField(
                     key: const Key('register.confirm'),

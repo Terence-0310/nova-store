@@ -60,7 +60,7 @@ Repository là một **monorepo** gồm ba phần, phát triển theo từng pha
 |---|---|---|
 | 01 | **Database** — PostgreSQL 18, Flyway V001–V033, dữ liệu demo, kiểm thử pgTAP, tài liệu thiết kế | Hoàn thành (v3.0) |
 | 02 | **Backend** — Spring Boot REST API | 02.1–02.3 hoàn thành |
-| 03 | **Mobile** — app khách hàng Flutter (Android/iOS) | 03.1 hoàn thành |
+| 03 | **Mobile** — app khách hàng Flutter (Android/iOS) | 03.1–03.2 hoàn thành |
 
 ## Tính năng
 
@@ -73,8 +73,10 @@ Repository là một **monorepo** gồm ba phần, phát triển theo từng pha
 - Database marketplace đầy đủ: catalog chuẩn và listing theo shop, tồn kho theo shop, đơn cha/đơn con nhiều shop,
   phân bổ thanh toán, sổ cái hoa hồng, đối soát, chi trả, hậu mãi, đánh giá, audit
 - App Flutter: đăng ký → xác thực email → trang chủ → đăng xuất, token lưu trong Keystore/Keychain
+- App Flutter: sổ địa chỉ xem được khi mất mạng (SQLite), danh sách cần mua đồng bộ thời gian thực
+  (Firebase Realtime Database), chat hỗ trợ (Cloud Firestore), chế độ tối
 
-**Sắp làm:** catalog công khai, giỏ hàng, checkout, sổ địa chỉ trên app (xem [Lộ trình](#lộ-trình)).
+**Sắp làm:** catalog công khai, giỏ hàng, checkout (xem [Lộ trình](#lộ-trình)).
 
 ## Kiến trúc
 
@@ -101,7 +103,7 @@ flowchart LR
 |---|---|
 | Database | PostgreSQL 18, Flyway 13, pgTAP |
 | Backend | Java 21, Spring Boot 4 (Web MVC, Security, OAuth2 Resource Server, Data JPA, Mail, Actuator) |
-| Mobile | Flutter 3.50+ / Dart 3.14+, `provider`, `go_router`, `dio`, `flutter_secure_storage` |
+| Mobile | Flutter 3.50+ / Dart 3.14+, `provider`, `go_router`, `dio`, `flutter_secure_storage`, `sqflite`, `shared_preferences`, Firebase (Auth, Firestore, Realtime Database) |
 | Hạ tầng dev | Docker Compose, Mailpit, PowerShell / Bash scripts |
 | Kiểm thử | pgTAP, JUnit 5 + Spring Boot Test, Postman/newman, `flutter_test`, `integration_test` |
 | Tài liệu | Markdown, Mermaid, Draw.io, Python (sinh báo cáo và data dictionary) |
@@ -214,7 +216,7 @@ Mỗi bộ test chạy trên database riêng được tạo lại từ đầu, *
 | `.\scripts\test-db.ps1` | Schema, ràng buộc, cô lập shop, thanh toán/đối soát, bảo mật, đồng thời (đa kết nối thật) | 198 assertion pgTAP / 7 file |
 | `.\scripts\test-backend.ps1` | Test tích hợp Spring Boot trên PostgreSQL thật (`nova_api_test`) | 103 test JUnit |
 | `.\scripts\test-api.ps1` | Chạy backend cổng 18080 + Postman collection qua newman, đọc OTP thật từ Mailpit | 64 request / 184 assertion |
-| `.\scripts\test-mobile.ps1 [-Device <id>]` | `flutter analyze` + unit/widget test; có `-Device` thì thêm E2E trên thiết bị | 53 test + 1 E2E |
+| `.\scripts\test-mobile.ps1 [-Device <id>]` | `flutter analyze` + unit/widget test; có `-Device` thì thêm E2E trên thiết bị | 70 test + 1 E2E |
 
 **CI:** [GitHub Actions](.github/workflows/ci.yml) chạy toàn bộ các bộ test trên (trừ E2E cần thiết bị) cho mỗi lần push vào `main` và mỗi pull request,
 với mật khẩu ngẫu nhiên sinh mới cho từng lần chạy. Kết quả test được lưu thành artifact của lần chạy.
@@ -231,6 +233,7 @@ Báo cáo kiểm thử database được sinh từ lần chạy thật: [docs/da
 | Lệnh | Việc làm |
 |---|---|
 | `.\scripts\start-db.ps1` / `.\scripts\stop-db.ps1` | Bật/tắt container (dữ liệu giữ trong volume `nova_pgdata`) |
+| `.\scripts\start-firebase.ps1` | Chạy Firebase emulator cho app (giao diện http://localhost:4000) |
 | `.\scripts\migrate-db.ps1 [-Command info\|validate] [-Database nova_test]` | Chạy Flyway (`clean` luôn bị tắt) |
 | `.\scripts\seed-db.ps1 [-Reset] [-Database <db>]` | Nạp dữ liệu demo; `-Reset` **xóa** và tái lập database đích |
 | `.\scripts\backup-db.ps1` · `.\scripts\restore-db.ps1 -File <dump> -Verify` | Sao lưu ra `database/backup/` · khôi phục vào `nova_restore_check` và kiểm tra |
@@ -280,7 +283,7 @@ Tài liệu của phiên bản single-vendor v2 (đã được v3 thay thế) xe
 - [x] **02.3** — Xác thực email bằng OTP
 - [x] **03.1** — App Flutter: khung app, đăng nhập/đăng ký/xác thực email
 - [ ] **02.4+** — Catalog công khai, giỏ hàng, checkout
-- [ ] **03.2** — Sổ địa chỉ trên app + bộ nhớ cục bộ
+- [x] **03.2** — Sổ địa chỉ trên app, SQLite, Shared Preferences, Firebase
 
 ## Bảo mật
 

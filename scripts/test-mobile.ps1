@@ -3,11 +3,13 @@
 #   .\scripts\test-mobile.ps1 -Device emulator-5554    -> + end-to-end test on a device/emulator:
 #        reseeds nova_api_test, starts Mailpit, the backend on port 18080 and the Firebase emulators,
 #        runs integration_test/. Needs Node.js; stop scripts/start-firebase.ps1 first (same ports).
+#   .\scripts\test-mobile.ps1 -Device emulator-5554 -CloudFirebase   -> same, but on the REAL Firebase project:
+#        leaves one shopping item and one chat message there. Run it after changing rules or options.
 #
 # Windows note: Gradle's wrapper cannot start from a path with non-ASCII characters
 # ("Thiết bị di động"), so the device run maps the project to a temporary drive letter (subst)
 # and removes the mapping afterwards.
-param([string]$Device = '', [int]$Port = 18080, [string]$Drive = 'N')
+param([string]$Device = '', [int]$Port = 18080, [string]$Drive = 'N', [switch]$CloudFirebase)
 . "$PSScriptRoot\_common.ps1"
 $mobile = Join-Path $NovaRoot 'mobile'
 
@@ -73,8 +75,13 @@ try {
     try {
         # emulators:exec starts the emulators, runs the command and always stops them again.
         $test = "flutter test integration_test -d $Device --dart-define=API_BASE_URL=http://10.0.2.2:$Port " +
-            '--dart-define=MAILPIT_URL=http://10.0.2.2:8026'
-        Invoke-Step npx.cmd @('-y', $FirebaseTools, 'emulators:exec', '--project', 'demo-nova', $test) 'integration test'
+            '--dart-define=MAILPIT_URL=http://10.0.2.2:8026 --dart-define=FIREBASE_EMULATOR_HOST=10.0.2.2'
+        if ($CloudFirebase) {
+            $cloudArgs = $test.Replace(' --dart-define=FIREBASE_EMULATOR_HOST=10.0.2.2', '') -split ' ' | Select-Object -Skip 1
+            Invoke-Step flutter $cloudArgs 'integration test (cloud Firebase)'
+        } else {
+            Invoke-Step npx.cmd @('-y', $FirebaseTools, 'emulators:exec', '--project', 'demo-nova', $test) 'integration test'
+        }
     } finally { Pop-Location }
 } finally {
     if ($mapped) { subst "${Drive}:" /d }

@@ -23,8 +23,6 @@ class AuthApiService {
         public: true,
       );
 
-  Future<Result<AuthResponse>> refresh(String refreshToken) => _client.refreshSession(refreshToken);
-
   Future<Result<void>> logout(String refreshToken) => _client.post(
         '/api/v1/auth/logout',
         (_) {},

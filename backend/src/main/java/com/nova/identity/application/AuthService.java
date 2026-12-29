@@ -2,6 +2,7 @@ package com.nova.identity.application;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 
@@ -11,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.nova.common.error.BusinessException;
 import com.nova.common.error.ErrorCode;
+import com.nova.common.security.SecurityProperties;
 import com.nova.identity.domain.RefreshToken;
 import com.nova.identity.domain.RefreshTokenRepository;
 import com.nova.identity.domain.RevokeReason;
@@ -39,12 +41,14 @@ public class AuthService {
     private final EmailVerificationService emailVerification;
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
+    private final Duration refreshRetryWindow;
     /** Compared against when the email is unknown, so response time does not reveal which emails exist. */
     private final String dummyHash;
 
     AuthService(UserRepository users, RoleRepository roles, RefreshTokenRepository refreshTokens,
                 RefreshTokenCodec codec, SessionIssuer sessions, LoginAttemptRecorder loginAttempts,
-                EmailVerificationService emailVerification, PasswordEncoder passwordEncoder, Clock clock) {
+                EmailVerificationService emailVerification, PasswordEncoder passwordEncoder, Clock clock,
+                SecurityProperties properties) {
         this.users = users;
         this.roles = roles;
         this.refreshTokens = refreshTokens;
@@ -54,6 +58,7 @@ public class AuthService {
         this.emailVerification = emailVerification;
         this.passwordEncoder = passwordEncoder;
         this.clock = clock;
+        this.refreshRetryWindow = properties.jwt().refreshRetryWindow();
         this.dummyHash = passwordEncoder.encode("nova-timing-equalizer");
     }
 
@@ -117,6 +122,11 @@ public class AuthService {
      * Refresh-token rotation with reuse detection: the presented token is revoked (ROTATED) and a
      * successor is issued in the same family. Presenting an already-rotated token revokes the whole
      * family (REUSE_DETECTED) — the thief and the victim both have to sign in again.
+     * <p>
+     * One exception: a client killed or disconnected before it stored the answer only has the old
+     * token. It may repeat the refresh for a short time, as long as nobody has used the successor;
+     * that successor is replaced. If a thief takes this path instead, the victim's next refresh
+     * presents the replaced token and still revokes the family.
      */
     @Transactional(noRollbackFor = RefreshTokenReuseDetectedException.class)
     public AuthSession refresh(String rawRefreshToken) {
@@ -124,7 +134,8 @@ public class AuthService {
         RefreshToken token = refreshTokens.findByTokenHash(codec.hash(rawRefreshToken))
                 .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_REFRESH_TOKEN));
 
-        if (token.isRevoked()) {
+        boolean retry = token.isRevoked() && replaceUnusedSuccessor(token, now);
+        if (token.isRevoked() && !retry) {
             if (token.getRevokeReason() == RevokeReason.ROTATED) {
                 refreshTokens.revokeFamily(token.getFamilyId(), RevokeReason.REUSE_DETECTED, now);
                 throw new RefreshTokenReuseDetectedException();
@@ -138,8 +149,21 @@ public class AuthService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_REFRESH_TOKEN));
         ensureCanSignIn(user);
 
-        token.rotate(now);
+        if (!retry) {
+            token.rotate(now);
+        }
         return sessions.rotate(user, token, now);
+    }
+
+    /**
+     * Revokes the successor of an already rotated token if the client never received it. The update
+     * waits for a concurrent refresh of that successor and then finds nothing to revoke. It also finds
+     * nothing after a logout, so an ended session cannot be brought back.
+     */
+    private boolean replaceUnusedSuccessor(RefreshToken token, Instant now) {
+        return token.canRetryRotation(now, refreshRetryWindow)
+                && !refreshTokens.existsByFamilyIdAndIdGreaterThanAndLastUsedAtIsNotNull(token.getFamilyId(), token.getId())
+                && refreshTokens.revokeFamily(token.getFamilyId(), RevokeReason.ROTATED, now) > 0;
     }
 
     /** Ends the session the token belongs to. Idempotent: unknown or already revoked tokens are ignored. */

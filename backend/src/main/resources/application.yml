@@ -76,6 +76,8 @@ nova:
       issuer: nova
       access-token-ttl: 15m
       refresh-token-ttl: 30d
+      # A client that lost the answer of a refresh may repeat it with the old token during this time.
+      refresh-retry-window: 60s
     login:
       max-failed-attempts: 5
       lock-duration: 15m

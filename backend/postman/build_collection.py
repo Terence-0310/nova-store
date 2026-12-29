@@ -230,6 +230,19 @@ utils(pm).saveSession('new');
 """),
     request("Refresh - new access token works (200)", "GET", "/api/v1/users/me", auth="{{newAccessToken}}",
             tests="pm.test('status 200', () => pm.response.to.have.status(200));"),
+    request("Refresh - repeat after a lost answer (200)", "POST", "/api/v1/auth/refresh",
+            body='{\n  "refreshToken": "{{rotatedRefreshToken}}"\n}',
+            tests="""
+pm.test('status 200', () => pm.response.to.have.status(200));
+utils(pm).expectSession();
+utils(pm).saveSession('new');
+"""),
+    request("Refresh - the client uses the token it received (200)", "POST", "/api/v1/auth/refresh",
+            body='{\n  "refreshToken": "{{newRefreshToken}}"\n}',
+            tests="""
+pm.test('status 200', () => pm.response.to.have.status(200));
+utils(pm).saveSession('new');
+"""),
     request("Refresh - reuse the rotated token (401)", "POST", "/api/v1/auth/refresh",
             body='{\n  "refreshToken": "{{rotatedRefreshToken}}"\n}',
             tests="utils(pm).expectError(401, 'REFRESH_TOKEN_REUSED');"),

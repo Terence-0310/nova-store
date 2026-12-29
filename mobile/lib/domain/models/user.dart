@@ -11,6 +11,16 @@ enum UserStatus {
   /// A value this app version does not know yet (forward compatibility).
   unknown;
 
+  /// Inverse of [fromApi]; null for [unknown].
+  String? toApi() => switch (this) {
+        pendingVerification => 'PENDING_VERIFICATION',
+        active => 'ACTIVE',
+        locked => 'LOCKED',
+        disabled => 'DISABLED',
+        deleted => 'DELETED',
+        unknown => null,
+      };
+
   static UserStatus fromApi(String? value) => switch (value) {
         'PENDING_VERIFICATION' => pendingVerification,
         'ACTIVE' => active,
@@ -62,6 +72,18 @@ class User {
       throw FormatException('Invalid user payload: $e');
     }
   }
+
+  /// Same shape as the backend's UserResponse, so [User.fromJson] reads it back.
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'email': email,
+        'fullName': fullName,
+        'phone': phone,
+        'status': status.toApi(),
+        'emailVerified': emailVerified,
+        'roles': roles,
+        'createdAt': createdAt.toIso8601String(),
+      };
 
   /// First letter of the name, for an avatar placeholder.
   String get initial => fullName.trim().isEmpty ? '?' : fullName.trim()[0].toUpperCase();

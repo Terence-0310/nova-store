@@ -1,7 +1,6 @@
 import '../../../domain/models/user.dart';
 import '../../../utils/result.dart';
 import '../../services/api/api_client.dart';
-import '../../services/api/api_exception.dart';
 import '../../services/api/auth_api_service.dart';
 import '../../services/api/model/auth_api_models.dart';
 import '../../services/storage/token_store.dart';
@@ -23,14 +22,6 @@ class AuthRepositoryRemote extends AuthRepository {
   SignOutReason _signOutReason = SignOutReason.none;
   DateTime? _codeSentAt;
 
-  /// Codes meaning the stored session can never work again (vs. a temporary network failure).
-  static const _deadSessionCodes = {
-    'INVALID_REFRESH_TOKEN',
-    'REFRESH_TOKEN_REUSED',
-    'ACCOUNT_LOCKED',
-    'ACCOUNT_DISABLED',
-  };
-
   @override
   AuthStatus get status => _status;
 
@@ -49,14 +40,27 @@ class AuthRepositoryRemote extends AuthRepository {
     if (tokens == null) {
       return _setSignedOut(SignOutReason.none);
     }
-    switch (await _api.refresh(tokens.refreshToken)) {
+    // The saved profile opens the app at once, also without a network connection. The request below
+    // then checks the session; the interceptor refreshes the tokens only if the server asks for it,
+    // so a normal start does not rotate them.
+    if (await _tokens.readUser() case final saved?) {
+      _user = saved;
+      _status = AuthStatus.authenticated;
+      notifyListeners();
+      await reloadUser();
+      return;
+    }
+    // Signed in with version 1.1.0 or older, which did not save the profile.
+    final result = await _api.me();
+    if (_status != AuthStatus.unknown) return; // the session was rejected: _onSessionExpired ran
+    switch (result) {
       case Ok(:final value):
-        await _startSession(value);
-      case Error(:final error):
-        if (error is ApiException && _deadSessionCodes.contains(error.code)) {
-          await _tokens.clear();
-        }
-        // Network failure: keep the stored tokens, the user can still sign in again.
+        await _tokens.saveUser(value);
+        _user = value;
+        _status = AuthStatus.authenticated;
+        notifyListeners();
+      case Error():
+        // Network failure: keep the stored tokens, the next start can still use them.
         _setSignedOut(SignOutReason.none);
     }
   }
@@ -93,7 +97,7 @@ class AuthRepositoryRemote extends AuthRepository {
   Future<Result<User>> reloadUser() async {
     final result = await _api.me();
     if (result case Ok(:final value)) {
-      _setUser(value);
+      await _setUser(value);
     }
     return result;
   }
@@ -112,7 +116,7 @@ class AuthRepositoryRemote extends AuthRepository {
   Future<Result<User>> confirmEmail(String code) async {
     final result = await _api.confirmEmail(code.trim());
     if (result case Ok(:final value)) {
-      _setUser(value);
+      await _setUser(value);
     }
     return result;
   }
@@ -120,6 +124,7 @@ class AuthRepositoryRemote extends AuthRepository {
   /// [codeSent]: registration — the backend has just emailed the first verification code.
   Future<void> _startSession(AuthResponse response, {bool codeSent = false}) async {
     await _tokens.save(response.tokens);
+    await _tokens.saveUser(response.user);
     _user = response.user;
     _codeSentAt = codeSent ? DateTime.now() : null;
     _status = AuthStatus.authenticated;
@@ -132,9 +137,12 @@ class AuthRepositoryRemote extends AuthRepository {
     _setSignedOut(SignOutReason.sessionExpired);
   }
 
-  void _setUser(User user) {
+  Future<void> _setUser(User user) async {
+    if (_user?.id != user.id) return; // signed out (or switched account) while the request was running
     _user = user;
     notifyListeners();
+    await _tokens.saveUser(user);
+    if (_user == null) await _tokens.clear(); // signed out while writing
   }
 
   void _setSignedOut(SignOutReason reason) {

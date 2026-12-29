@@ -215,9 +215,9 @@ Mỗi bộ test chạy trên database riêng được tạo lại từ đầu, *
 | Lệnh | Phạm vi | Quy mô |
 |---|---|---|
 | `.\scripts\test-db.ps1` | Schema, ràng buộc, cô lập shop, thanh toán/đối soát, bảo mật, đồng thời (đa kết nối thật) | 198 assertion pgTAP / 7 file |
-| `.\scripts\test-backend.ps1` | Test tích hợp Spring Boot trên PostgreSQL thật (`nova_api_test`) | 103 test JUnit |
-| `.\scripts\test-api.ps1` | Chạy backend cổng 18080 + Postman collection qua newman, đọc OTP thật từ Mailpit | 64 request / 184 assertion |
-| `.\scripts\test-mobile.ps1 [-Device <id>]` | `flutter analyze` + unit/widget test; có `-Device` thì thêm E2E trên thiết bị | 70 test + 1 E2E |
+| `.\scripts\test-backend.ps1` | Test tích hợp Spring Boot trên PostgreSQL thật (`nova_api_test`) | 108 test JUnit |
+| `.\scripts\test-api.ps1` | Chạy backend cổng 18080 + Postman collection qua newman, đọc OTP thật từ Mailpit | 66 request / 189 assertion |
+| `.\scripts\test-mobile.ps1 [-Device <id>]` | `flutter analyze` + unit/widget test; có `-Device` thì thêm E2E trên thiết bị | 79 test + 1 E2E |
 
 **CI:** [GitHub Actions](.github/workflows/ci.yml) chạy toàn bộ các bộ test trên (trừ E2E cần thiết bị) cho mỗi lần push vào `main` và mỗi pull request,
 với mật khẩu ngẫu nhiên sinh mới cho từng lần chạy. Kết quả test được lưu thành artifact của lần chạy.

@@ -1,5 +1,6 @@
 package com.nova.identity.domain;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -84,6 +85,11 @@ public class RefreshToken {
     public void rotate(Instant now) {
         lastUsedAt = now;
         revoke(RevokeReason.ROTATED, now);
+    }
+
+    /** True while the client may still repeat the refresh that rotated this token (its answer got lost). */
+    public boolean canRetryRotation(Instant now, Duration window) {
+        return revokeReason == RevokeReason.ROTATED && lastUsedAt != null && now.isBefore(revokedAt.plus(window));
     }
 
     public void revoke(RevokeReason reason, Instant now) {

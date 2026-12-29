@@ -18,7 +18,8 @@ import jakarta.validation.constraints.NotNull;
 public record SecurityProperties(@Valid @NotNull Jwt jwt, @Valid @NotNull Login login, @Valid @NotNull Cors cors) {
 
     public record Jwt(@NotBlank String secret, @NotBlank String issuer,
-                      @NotNull Duration accessTokenTtl, @NotNull Duration refreshTokenTtl) {
+                      @NotNull Duration accessTokenTtl, @NotNull Duration refreshTokenTtl,
+                      @NotNull Duration refreshRetryWindow) {
     }
 
     public record Login(@Min(1) int maxFailedAttempts, @NotNull Duration lockDuration) {

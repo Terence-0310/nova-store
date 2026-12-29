@@ -18,6 +18,9 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<RefreshToken> findByTokenHash(byte[] tokenHash);
 
+    /** Has a token issued after {@code id} in the same session been used, i.e. did the client receive it? */
+    boolean existsByFamilyIdAndIdGreaterThanAndLastUsedAtIsNotNull(UUID familyId, Long id);
+
     /** Revokes every still-active token of one login session (rotation family). */
     @Modifying(flushAutomatically = true)
     @Query("""

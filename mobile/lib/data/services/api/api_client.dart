@@ -52,7 +52,7 @@ class ApiClient {
     }
   }
 
-  /// POST /auth/refresh without the auth interceptor (used by the interceptor itself and at startup).
+  /// POST /auth/refresh without the auth interceptor (used by the interceptor itself).
   Future<Result<AuthResponse>> refreshSession(String refreshToken) => send(
         () => _plain.post<dynamic>('/api/v1/auth/refresh', data: {'refreshToken': refreshToken}),
         (data) => AuthResponse.fromJson(data as Map<String, dynamic>),

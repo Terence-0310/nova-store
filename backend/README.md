@@ -10,7 +10,7 @@ Làm từng phần, phần nào xong phần đó có test tự động + Postman
 | **02.3** | **Xác thực email** bằng mã 6 số (SMTP thật qua Mailpit ở dev), migration V033 | Xong |
 | 02.4+ | Catalog công khai, giỏ hàng, checkout… | Chưa làm |
 
-Hiện tại: **103 test JUnit** · Postman **64 request / 184 assertion** — tất cả PASS.
+Hiện tại: **108 test JUnit** · Postman **66 request / 189 assertion** — tất cả PASS.
 
 ## 1. Chạy
 
@@ -45,7 +45,7 @@ Mỗi test tự đăng ký user với email ngẫu nhiên nên độc lập, kh�
 |---|---|
 | `RegisterTest` (10) | đăng ký, chuẩn hóa email, trùng email/phone, validate, chính sách mật khẩu, JSON hỏng |
 | `LoginTest` (8) | đăng nhập, sai mật khẩu = email không tồn tại, khóa sau 5 lần sai, reset bộ đếm, DISABLED/LOCKED/PENDING |
-| `SessionLifecycleTest` (8) | xoay vòng refresh, phát hiện dùng lại (thu hồi cả phiên), hết hạn, logout idempotent, cô lập thiết bị |
+| `SessionLifecycleTest` (13) | xoay vòng refresh, phát hiện dùng lại (thu hồi cả phiên), gửi lại khi mất phản hồi (60 giây, **đồng thời**, không mở lại phiên đã đăng xuất), hết hạn, logout idempotent, cô lập thiết bị |
 | `AccessTokenTest` (9) | /me, thiếu/sai chữ ký/hết hạn/sai issuer/user không tồn tại/tài khoản bị khóa → 401 |
 | `ActorContextTest` (3) | `nova.actor_user_id` có trong transaction của user, không rò sang transaction kế tiếp |
 | `DatabaseErrorTranslatorTest` (23) | ánh xạ SQLSTATE + constraint → mã lỗi API (handoff §15) |
@@ -68,7 +68,7 @@ Chạy tay trong Postman: import cả hai file, chọn environment **Nova local*
 (khuyến nghị `NOVA_API_DB=nova_api_test` sau `seed-db.ps1 -Reset -Database nova_api_test`) và Mailpit đang bật.
 **Không chạy collection vào `nova_dev`**: mỗi lần chạy đăng ký user mới, làm lệch dữ liệu demo (TC-DAT-003).
 
-64 request / 184 assertion, thư mục 00→08. Thư mục 08 đọc mã OTP thật từ Mailpit qua API của nó
+66 request / 189 assertion, thư mục 00→08. Thư mục 08 đọc mã OTP thật từ Mailpit qua API của nó
 (`/api/v1/search`, `/api/v1/message/{id}`), nên kiểm tra trọn đường SMTP → hộp thư → xác nhận.
 Collection được sinh từ `postman/build_collection.py` — sửa file Python rồi chạy lại, không sửa JSON bằng tay.
 
@@ -140,7 +140,11 @@ Quy tắc phụ thuộc: `web → application → domain`; `common` không phụ
 2. **Refresh token mờ (256 bit ngẫu nhiên), DB chỉ lưu SHA-256.** Xoay vòng mỗi lần refresh; token cùng một
    lần đăng nhập chung `family_id`. Dùng lại token đã xoay → thu hồi cả family (`REUSE_DETECTED`) và việc thu hồi
    được commit dù request thất bại (`noRollbackFor`). Dòng token bị khóa `FOR UPDATE` nên hai refresh đồng thời
-   được tuần tự hóa: request thứ hai bị coi là dùng lại → client phải tuần tự hóa việc refresh.
+   được tuần tự hóa.
+   **Ngoại lệ khi mất phản hồi:** app bị tắt hoặc rớt mạng trước khi lưu token mới thì chỉ còn token cũ. Trong
+   `refresh-retry-window` (60 giây), token vừa xoay được dùng lại *nếu chưa ai dùng token kế nhiệm*; token kế nhiệm đó bị
+   thay thế. Đổi lại, token cũ bị đánh cắp có thể dùng được trong 60 giây này, nhưng nạn nhân refresh lần kế tiếp thì
+   cả phiên bị thu hồi. Phiên đã đăng xuất không thể mở lại. Client vẫn phải tuần tự hóa việc refresh.
 3. **Chống dò mật khẩu:** sai 5 lần → `locked_until = now + 15 phút` (cập nhật nguyên tử bằng một câu UPDATE, ghi
    trong transaction riêng để không bị rollback). Khóa tạm được kiểm tra *trước* mật khẩu (không thành oracle);
    trạng thái LOCKED/DISABLED chỉ lộ cho người nhập đúng mật khẩu; email không tồn tại trả lời giống hệt sai mật khẩu

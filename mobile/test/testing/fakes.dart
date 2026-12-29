@@ -96,9 +96,10 @@ class FakeHttpAdapter implements HttpClientAdapter {
 // ------------------------------------------------------------------ storage
 
 class InMemoryTokenStore implements TokenStore {
-  InMemoryTokenStore([this.tokens]);
+  InMemoryTokenStore([this.tokens, this.user]);
 
   AuthTokens? tokens;
+  User? user;
 
   @override
   Future<AuthTokens?> read() async => tokens;
@@ -107,7 +108,16 @@ class InMemoryTokenStore implements TokenStore {
   Future<void> save(AuthTokens value) async => tokens = value;
 
   @override
-  Future<void> clear() async => tokens = null;
+  Future<User?> readUser() async => user;
+
+  @override
+  Future<void> saveUser(User value) async => user = value;
+
+  @override
+  Future<void> clear() async {
+    tokens = null;
+    user = null;
+  }
 }
 
 // ------------------------------------------------------------------ repository

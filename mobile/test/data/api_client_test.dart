@@ -121,6 +121,19 @@ void main() {
       expect(expiredCalls, 1);
     });
 
+    test('signing out during a refresh does not bring the session back', () async {
+      meAcceptsOnly('access-2');
+      server.on('POST', '/api/v1/auth/refresh', (_) async {
+        await tokens.clear();
+        return FakeReply(200, authJson(access: 'access-2', refresh: 'refresh-2'));
+      });
+
+      final result = await client.get('/api/v1/users/me', (d) => d);
+
+      expect(result, isA<Error>());
+      expect(tokens.tokens, isNull);
+    });
+
     test('a refresh that fails on the network keeps the session', () async {
       meAcceptsOnly('never');
       server.on('POST', '/api/v1/auth/refresh', (_) => const FakeReply.networkError());

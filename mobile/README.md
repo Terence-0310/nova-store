@@ -65,8 +65,9 @@ Chế độ có thiết bị: seed lại `nova_api_test` (không đụng `nova_d
 | File test | Nội dung |
 |---|---|
 | `test/utils/command_test.dart` (3) | Command: running/completed/error, chặn bấm hai lần |
-| `test/data/api_client_test.dart` (9) | lỗi `problem+json` → `ApiException`, mất mạng, payload hỏng, gắn token, **401 → refresh một lần → gửi lại**, **3 request 401 cùng lúc → đúng 1 lần refresh**, refresh bị từ chối → hết phiên, refresh lỗi mạng → giữ phiên |
-| `test/data/auth_repository_remote_test.dart` (12) | khôi phục phiên (không token / hợp lệ / bị thu hồi / mất mạng), đăng nhập, đăng ký, đăng xuất (kể cả mất mạng), xác thực email, mốc gửi mã, hết phiên từ interceptor |
+| `test/data/token_store_test.dart` (3) | lưu phiên và hồ sơ, app bị tắt giữa lúc lưu, hồ sơ hỏng |
+| `test/data/api_client_test.dart` (10) | lỗi `problem+json` → `ApiException`, mất mạng, payload hỏng, gắn token, **401 → refresh một lần → gửi lại**, **3 request 401 cùng lúc → đúng 1 lần refresh**, refresh bị từ chối → hết phiên, refresh lỗi mạng → giữ phiên |
+| `test/data/auth_repository_remote_test.dart` (17) | khôi phục phiên (không token / hợp lệ / hết hạn / bị thu hồi / mất mạng / nâng cấp từ 1.1.0), đăng nhập, đăng ký, đăng xuất (kể cả mất mạng), xác thực email, mốc gửi mã, hết phiên từ interceptor |
 | `test/ui/validators_and_routing_test.dart` (8) | luật form giống backend, bảng `redirect` theo trạng thái đăng nhập |
 | `test/ui/view_models_test.dart` (13) | ViewModel với repository giả: khóa tạm, lỗi theo ô nhập, đếm ngược gửi lại, số lần thử, 429 |
 | `test/ui/screens_test.dart` (8) | widget test toàn app (router + màn hình thật): validate, nút khóa khi đang gửi, lỗi server, đăng ký → xác thực → trang chủ, đăng xuất |

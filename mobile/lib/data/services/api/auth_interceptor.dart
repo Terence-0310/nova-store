@@ -61,6 +61,9 @@ class AuthInterceptor extends QueuedInterceptor {
     } else {
       switch (await _refresh(current.refreshToken)) {
         case Ok(:final value):
+          if ((await _tokenStore.read())?.refreshToken != current.refreshToken) {
+            return handler.next(err); // signed out during the refresh: do not bring the session back
+          }
           await _tokenStore.save(value);
           accessToken = value.accessToken;
         case Error(:final error):

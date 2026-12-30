@@ -294,7 +294,7 @@ vấn đáp. Database đã có sẵn bảng cho các tính năng dưới đây; 
 
 | Người | Tính năng | Bài trong giáo trình cần nắm chắc | Nhánh |
 |---|---|---|---|
-| **Thành viên 1** (nhóm trưởng): _điền tên_ | Danh mục, tìm kiếm, chi tiết sản phẩm | Bài 3, 4 (widget, layout, điều hướng); Bài 6 (JSON, REST) | `feature/catalog` |
+| **Thành viên 1** (nhóm trưởng): Nguyễn Đức Anh Tài | Danh mục, tìm kiếm, chi tiết sản phẩm | Bài 3, 4 (widget, layout, điều hướng); Bài 6 (JSON, REST) | `feature/catalog` |
 | **Thành viên 2**: _điền tên_ | Giỏ hàng, đặt hàng, đơn hàng | Bài 7 (Provider, so sánh BLoC và GetX) | `feature/cart-checkout` |
 | **Thành viên 3**: _điền tên_ | Firebase: chat hai chiều, thông báo đẩy | Bài 6 (Firebase Auth, Firestore, Realtime Database) | `feature/firebase-care` |
 | **Thành viên 4**: _điền tên_ | Quét mã vạch, Nova Fit, yêu thích | Bài 6 (SQLite, Shared Preferences); dùng plugin và quyền camera | `feature/scan-fit` |
